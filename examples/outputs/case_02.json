@@ -1,0 +1,70 @@
+{
+  "case_id": "case_02",
+  "policy_id": "home-oxygen",
+  "model": "claude-fable-5",
+  "mode": "offline-cache",
+  "findings": [
+    {
+      "criterion_id": "HYPOX-1",
+      "status": "insufficient_documentation",
+      "rationale": "The note mentions low saturation but records no actual value. Without a documented room-air resting SpO2 or PaO2, qualifying hypoxemia cannot be established.",
+      "evidence": [
+        {"quote": "Nurse noted low oxygen saturation at check-in", "source": "clinical_note"}
+      ],
+      "missing_documentation": [
+        "Room-air resting SpO2 or ABG PaO2 value, with date and conditions of measurement"
+      ]
+    },
+    {
+      "criterion_id": "TEST-1",
+      "status": "insufficient_documentation",
+      "rationale": "No qualifying test is documented at all, so there is nothing to establish as performed in a chronic stable state.",
+      "evidence": [],
+      "missing_documentation": [
+        "Oxygen testing performed while the patient is in a chronic stable state"
+      ]
+    },
+    {
+      "criterion_id": "DX-1",
+      "status": "met",
+      "rationale": "COPD is documented in the problem list and the visit note.",
+      "evidence": [
+        {"quote": "79M with COPD presents for follow-up", "source": "clinical_note"},
+        {"quote": "chronic obstructive pulmonary disease confirmed on spirometry", "source": "clinical_note"}
+      ],
+      "missing_documentation": []
+    },
+    {
+      "criterion_id": "ALT-1",
+      "status": "insufficient_documentation",
+      "rationale": "The patient is on tiotropium with self-reported partial adherence, but the note does not document that therapy was optimized and remained insufficient.",
+      "evidence": [
+        {"quote": "states he uses his inhalers most days", "source": "clinical_note"}
+      ],
+      "missing_documentation": [
+        "Documentation that inhaler therapy was optimized (adherence, technique) and symptoms persisted"
+      ]
+    },
+    {
+      "criterion_id": "ORD-1",
+      "status": "insufficient_documentation",
+      "rationale": "The order is signed but specifies no flow rate, frequency, or duration — all three are required.",
+      "evidence": [
+        {"quote": "Order signed by Dr. Marcus Bell, MD", "source": "clinical_note"}
+      ],
+      "missing_documentation": [
+        "Order specifying flow rate, frequency, and duration of need"
+      ]
+    }
+  ],
+  "recommendation": "gaps_found",
+  "summary": "This request would very likely be denied as submitted — not because the patient doesn't qualify, but because the file doesn't show it. There is no documented saturation value, no stable-state testing, no record that inhaler therapy was optimized, and the order is missing flow rate, frequency, and duration. Four specific fixes are listed below.",
+  "missing_documentation": [
+    "Room-air resting SpO2 or ABG PaO2 value, with date and conditions of measurement",
+    "Oxygen testing performed while the patient is in a chronic stable state",
+    "Documentation that inhaler therapy was optimized (adherence, technique) and symptoms persisted",
+    "Order specifying flow rate, frequency, and duration of need"
+  ],
+  "draft_letter": "RE: Prior authorization request — home oxygen therapy\nPatient: Walter Kim (MRN SYN-100002)\n\nTo whom it may concern:\n\nI am requesting authorization for home oxygen therapy for this 79-year-old patient with COPD who reports increasing dyspnea with household activities.\n\n[PENDING — DO NOT SUBMIT UNTIL RESOLVED]\n1. Attach room-air resting SpO2 or ABG PaO2 value: [VALUE, DATE]\n2. Confirm testing occurred in a chronic stable state: [ENCOUNTER REFERENCE]\n3. Document optimized inhaler therapy and persistent symptoms: [DETAILS]\n4. Complete the order with flow rate, frequency, and duration: [ORDER DETAILS]\n\nSupporting documentation enclosed: clinic note of 06/22/2026 and the completed order.\n\nSincerely,\n[PROVIDER NAME], [CREDENTIALS]\nNPI: [NPI]",
+  "groundedness": null
+}

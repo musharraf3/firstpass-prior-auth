@@ -1,0 +1,34 @@
+{
+  "case_id": "case_01",
+  "policy_id": "home-oxygen",
+  "synthetic": true,
+  "one_liner": "COPD with clear qualifying hypoxemia — clean, complete file",
+  "patient": {
+    "name": "Rosa Delgado (SYNTHETIC)",
+    "dob": "1949-03-12",
+    "mrn": "SYN-100001"
+  },
+  "chart": {
+    "problem_list": ["COPD, GOLD stage III", "Hypertension", "Osteoarthritis"],
+    "medications": [
+      "Tiotropium 18 mcg inhaled daily",
+      "Budesonide/formoterol 160/4.5 two puffs BID",
+      "Albuterol HFA PRN",
+      "Lisinopril 20 mg daily"
+    ]
+  },
+  "test_results": {
+    "spo2_room_air_rest": "86% on 2026-06-18",
+    "abg_pao2": "52 mmHg on 2026-06-18",
+    "hematocrit": "44%"
+  },
+  "clinical_note": "Pulmonology clinic visit 06/18/2026. 77F with COPD, GOLD stage III, seen for routine follow-up in her usual state of health; no acute exacerbation in the past 6 months. Resting room-air SpO2 measured in clinic today at 86%, confirmed by ABG with PaO2 of 52 mmHg. Patient remains symptomatic with exertional dyspnea despite maximal inhaler therapy with tiotropium and budesonide/formoterol, with good documented adherence and correct technique verified at last visit. Given qualifying resting hypoxemia in a chronic stable state, will initiate long-term home oxygen therapy at 2 L/min continuous via nasal cannula, estimated duration lifetime. Discussed safety around oxygen use at home. Order signed and dated today by Dr. Anita Rao, MD.",
+  "order": {
+    "item": "Home oxygen, stationary concentrator with portable tanks",
+    "flow_rate": "2 L/min continuous via nasal cannula",
+    "frequency": "Continuous, 24 hours/day",
+    "duration": "Lifetime",
+    "signed_by": "Dr. Anita Rao, MD",
+    "signed_date": "2026-06-18"
+  }
+}

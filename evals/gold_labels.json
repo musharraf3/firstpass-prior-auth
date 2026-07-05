@@ -1,0 +1,63 @@
+{
+  "_note": "Human-authored gold labels for the bundled synthetic cases. Criterion statuses and overall recommendation per case.",
+  "case_01": {
+    "recommendation": "ready_to_submit",
+    "criteria": {
+      "HYPOX-1": "met",
+      "TEST-1": "met",
+      "DX-1": "met",
+      "ALT-1": "met",
+      "ORD-1": "met"
+    }
+  },
+  "case_02": {
+    "recommendation": "gaps_found",
+    "criteria": {
+      "HYPOX-1": "insufficient_documentation",
+      "TEST-1": "insufficient_documentation",
+      "DX-1": "met",
+      "ALT-1": "insufficient_documentation",
+      "ORD-1": "insufficient_documentation"
+    }
+  },
+  "case_03": {
+    "recommendation": "unlikely_to_qualify",
+    "criteria": {
+      "HYPOX-1": "not_met",
+      "TEST-1": "not_met",
+      "DX-1": "met",
+      "ALT-1": "insufficient_documentation",
+      "ORD-1": "met"
+    }
+  },
+  "case_04": {
+    "recommendation": "ready_to_submit",
+    "criteria": {
+      "SLEEP-1": "met",
+      "DX-1": "met",
+      "EVAL-1": "met",
+      "EDU-1": "met",
+      "ORD-1": "met"
+    }
+  },
+  "case_05": {
+    "recommendation": "gaps_found",
+    "criteria": {
+      "SLEEP-1": "met",
+      "DX-1": "met",
+      "EVAL-1": "not_met",
+      "EDU-1": "met",
+      "ORD-1": "met"
+    }
+  },
+  "case_06": {
+    "recommendation": "unlikely_to_qualify",
+    "criteria": {
+      "SLEEP-1": "not_met",
+      "DX-1": "not_met",
+      "EVAL-1": "met",
+      "EDU-1": "insufficient_documentation",
+      "ORD-1": "met"
+    }
+  }
+}

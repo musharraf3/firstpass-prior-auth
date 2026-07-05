@@ -1,0 +1,29 @@
+{
+  "case_id": "case_02",
+  "policy_id": "home-oxygen",
+  "synthetic": true,
+  "one_liner": "'Low sats' mentioned but no documented values — classic missing-documentation denial risk",
+  "patient": {
+    "name": "Walter Kim (SYNTHETIC)",
+    "dob": "1946-11-02",
+    "mrn": "SYN-100002"
+  },
+  "chart": {
+    "problem_list": ["COPD", "Type 2 diabetes", "Chronic kidney disease stage 3"],
+    "medications": [
+      "Tiotropium 18 mcg inhaled daily",
+      "Metformin 1000 mg BID",
+      "Albuterol HFA PRN"
+    ]
+  },
+  "test_results": {},
+  "clinical_note": "Primary care visit 06/22/2026. 79M with COPD presents for follow-up. Reports increasing shortness of breath with household activities over recent months. Nurse noted low oxygen saturation at check-in. Patient is on tiotropium daily and uses albuterol as needed; states he uses his inhalers most days. Breathing comfortable at rest during exam, lungs with mild expiratory wheeze. Plan: start home oxygen for comfort and safety. Will send order to DME supplier. Order signed by Dr. Marcus Bell, MD.",
+  "order": {
+    "item": "Home oxygen, stationary concentrator",
+    "flow_rate": "not specified",
+    "frequency": "not specified",
+    "duration": "not specified",
+    "signed_by": "Dr. Marcus Bell, MD",
+    "signed_date": "2026-06-22"
+  }
+}

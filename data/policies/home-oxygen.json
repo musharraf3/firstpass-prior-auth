@@ -1,0 +1,32 @@
+{
+  "id": "home-oxygen",
+  "title": "Home Oxygen Therapy (illustrative)",
+  "source_note": "Simplified, illustrative criteria adapted from publicly available Medicare coverage guidance for home oxygen (cf. NCD 240.2). For demonstration only — not an authoritative policy and not for real coverage or clinical decisions.",
+  "criteria": [
+    {
+      "id": "HYPOX-1",
+      "requirement": "Qualifying hypoxemia documented at rest on room air",
+      "details": "PaO2 at or below 55 mmHg or SpO2 at or below 88%; OR PaO2 56-59 mmHg / SpO2 89% together with cor pulmonale, dependent edema, or hematocrit above 56%."
+    },
+    {
+      "id": "TEST-1",
+      "requirement": "Qualifying test performed in a chronic stable state",
+      "details": "Measurement taken near the time of the order and not during an acute exacerbation or acute illness."
+    },
+    {
+      "id": "DX-1",
+      "requirement": "Documented diagnosis of a chronic lung disease or hypoxemia-related condition",
+      "details": "e.g., COPD, pulmonary fibrosis, pulmonary hypertension."
+    },
+    {
+      "id": "ALT-1",
+      "requirement": "Alternative treatments tried or considered and deemed insufficient",
+      "details": "e.g., optimized bronchodilator/inhaler therapy documented."
+    },
+    {
+      "id": "ORD-1",
+      "requirement": "Signed order specifying flow rate, frequency, and duration of need",
+      "details": "Order must be signed and dated by the treating practitioner."
+    }
+  ]
+}

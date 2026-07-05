@@ -1,0 +1,33 @@
+{
+  "case_id": "case_03",
+  "policy_id": "home-oxygen",
+  "synthetic": true,
+  "one_liner": "Borderline SpO2 89% without secondary condition, tested during acute illness",
+  "patient": {
+    "name": "Earl Thompson (SYNTHETIC)",
+    "dob": "1951-07-30",
+    "mrn": "SYN-100003"
+  },
+  "chart": {
+    "problem_list": ["COPD", "Hyperlipidemia"],
+    "medications": [
+      "Tiotropium 18 mcg inhaled daily",
+      "Atorvastatin 40 mg daily",
+      "Prednisone 40 mg daily x5 days (current burst)",
+      "Azithromycin 250 mg daily x5 days (current)"
+    ]
+  },
+  "test_results": {
+    "spo2_room_air_rest": "89% on 2026-06-25",
+    "hematocrit": "41%"
+  },
+  "clinical_note": "Urgent care visit 06/25/2026. 74M with COPD presenting with 4 days of worsening cough, increased sputum, and dyspnea consistent with an acute COPD exacerbation. Started on prednisone burst and azithromycin today. Resting room-air SpO2 in clinic 89% during this acute illness. No documented cor pulmonale, no dependent edema on exam, hematocrit 41%. Plan: treat exacerbation, consider home oxygen given borderline saturation. Order for home oxygen sent; signed by Dr. Priya Nair, MD. Follow up with pulmonology in 2 weeks for retesting once back at baseline.",
+  "order": {
+    "item": "Home oxygen, stationary concentrator",
+    "flow_rate": "2 L/min with exertion",
+    "frequency": "As needed with exertion and sleep",
+    "duration": "3 months",
+    "signed_by": "Dr. Priya Nair, MD",
+    "signed_date": "2026-06-25"
+  }
+}

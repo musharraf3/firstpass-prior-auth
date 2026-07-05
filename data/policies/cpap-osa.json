@@ -1,0 +1,32 @@
+{
+  "id": "cpap-osa",
+  "title": "CPAP for Obstructive Sleep Apnea (illustrative)",
+  "source_note": "Simplified, illustrative criteria adapted from publicly available Medicare coverage guidance for CPAP in adult OSA (cf. NCD 240.4). For demonstration only — not an authoritative policy and not for real coverage or clinical decisions.",
+  "criteria": [
+    {
+      "id": "SLEEP-1",
+      "requirement": "Qualifying sleep study result documented",
+      "details": "AHI or REI of 15 or more events per hour; OR 5-14 events per hour with documented excessive daytime sleepiness, impaired cognition, mood disorder, insomnia, hypertension, ischemic heart disease, or history of stroke."
+    },
+    {
+      "id": "DX-1",
+      "requirement": "Diagnosis of obstructive sleep apnea documented",
+      "details": "Based on an accepted sleep test (in-lab PSG or home sleep apnea test)."
+    },
+    {
+      "id": "EVAL-1",
+      "requirement": "Face-to-face clinical evaluation before the sleep test",
+      "details": "Visit note documenting OSA signs/symptoms prior to testing."
+    },
+    {
+      "id": "EDU-1",
+      "requirement": "Patient instruction and equipment setup plan documented",
+      "details": "Education on device use provided or scheduled with the supplier."
+    },
+    {
+      "id": "ORD-1",
+      "requirement": "Signed order with device settings and supplier details",
+      "details": "Order must be signed and dated by the treating practitioner."
+    }
+  ]
+}

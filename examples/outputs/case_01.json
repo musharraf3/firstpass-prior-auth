@@ -1,0 +1,60 @@
+{
+  "case_id": "case_01",
+  "policy_id": "home-oxygen",
+  "model": "claude-fable-5",
+  "mode": "offline-cache",
+  "findings": [
+    {
+      "criterion_id": "HYPOX-1",
+      "status": "met",
+      "rationale": "Resting room-air SpO2 of 86% with ABG PaO2 of 52 mmHg — both below the qualifying thresholds (SpO2 <=88%, PaO2 <=55 mmHg).",
+      "evidence": [
+        {"quote": "Resting room-air SpO2 measured in clinic today at 86%, confirmed by ABG with PaO2 of 52 mmHg", "source": "clinical_note"}
+      ],
+      "missing_documentation": []
+    },
+    {
+      "criterion_id": "TEST-1",
+      "status": "met",
+      "rationale": "Testing was performed at a routine visit with the patient explicitly documented as stable, with no recent exacerbation.",
+      "evidence": [
+        {"quote": "seen for routine follow-up in her usual state of health; no acute exacerbation in the past 6 months", "source": "clinical_note"},
+        {"quote": "qualifying resting hypoxemia in a chronic stable state", "source": "clinical_note"}
+      ],
+      "missing_documentation": []
+    },
+    {
+      "criterion_id": "DX-1",
+      "status": "met",
+      "rationale": "Chronic lung disease is documented: COPD, GOLD stage III appears in both the note and the problem list.",
+      "evidence": [
+        {"quote": "77F with COPD, GOLD stage III", "source": "clinical_note"}
+      ],
+      "missing_documentation": []
+    },
+    {
+      "criterion_id": "ALT-1",
+      "status": "met",
+      "rationale": "The note documents persistent symptoms despite maximal inhaler therapy with verified adherence and technique.",
+      "evidence": [
+        {"quote": "symptomatic with exertional dyspnea despite maximal inhaler therapy with tiotropium and budesonide/formoterol", "source": "clinical_note"}
+      ],
+      "missing_documentation": []
+    },
+    {
+      "criterion_id": "ORD-1",
+      "status": "met",
+      "rationale": "Signed, dated order specifies flow rate (2 L/min continuous), frequency (24 hours/day), and duration (lifetime).",
+      "evidence": [
+        {"quote": "Order signed and dated today by Dr. Anita Rao, MD", "source": "clinical_note"},
+        {"quote": "2 L/min continuous via nasal cannula", "source": "order"}
+      ],
+      "missing_documentation": []
+    }
+  ],
+  "recommendation": "ready_to_submit",
+  "summary": "All five criteria are documented. Qualifying resting hypoxemia (SpO2 86%, PaO2 52 mmHg) was measured in a chronic stable state in a patient with COPD GOLD III on maximal inhaler therapy, and the signed order is complete. The file is ready for submission as-is.",
+  "missing_documentation": [],
+  "draft_letter": "RE: Prior authorization request — home oxygen therapy\nPatient: Rosa Delgado (MRN SYN-100001)\n\nTo whom it may concern:\n\nI am requesting authorization for long-term home oxygen therapy for this 77-year-old patient with COPD, GOLD stage III.\n\nAt a routine pulmonology visit on 06/18/2026, with the patient in her usual state of health and no acute exacerbation in the past six months, resting room-air SpO2 was 86%, confirmed by arterial blood gas showing PaO2 of 52 mmHg. These values meet qualifying thresholds for resting hypoxemia measured in a chronic stable state.\n\nThe patient remains symptomatic with exertional dyspnea despite maximal inhaler therapy (tiotropium and budesonide/formoterol) with documented adherence and correct technique. Oxygen therapy is medically necessary to treat chronic hypoxemia not correctable by other means.\n\nThe accompanying order specifies oxygen at 2 L/min continuous via nasal cannula, 24 hours per day, lifetime duration, signed and dated 06/18/2026.\n\nSupporting documentation enclosed: clinic note of 06/18/2026, ABG and oximetry results, and the signed order. Please contact our office with any questions.\n\nSincerely,\n[PROVIDER NAME], [CREDENTIALS]\nNPI: [NPI]",
+  "groundedness": null
+}

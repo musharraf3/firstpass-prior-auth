@@ -1,0 +1,58 @@
+{
+  "case_id": "case_06",
+  "policy_id": "cpap-osa",
+  "model": "claude-fable-5",
+  "mode": "offline-cache",
+  "findings": [
+    {
+      "criterion_id": "SLEEP-1",
+      "status": "not_met",
+      "rationale": "AHI of 3.2 is below every qualifying threshold — below 5 even for the symptomatic pathway.",
+      "evidence": [
+        {"quote": "AHI of 3.2 events per hour with minimum SpO2 of 92%, which does not meet diagnostic thresholds", "source": "clinical_note"}
+      ],
+      "missing_documentation": []
+    },
+    {
+      "criterion_id": "DX-1",
+      "status": "not_met",
+      "rationale": "The clinician explicitly documents that testing does not support an OSA diagnosis; sleep fragmentation is attributed to insomnia and reflux.",
+      "evidence": [
+        {"quote": "Discussed that testing does not support OSA", "source": "clinical_note"}
+      ],
+      "missing_documentation": []
+    },
+    {
+      "criterion_id": "EVAL-1",
+      "status": "met",
+      "rationale": "Face-to-face evaluation occurred before testing.",
+      "evidence": [
+        {"quote": "evaluated face-to-face on 05/30/2026 for snoring and poor sleep prior to testing", "source": "clinical_note"}
+      ],
+      "missing_documentation": []
+    },
+    {
+      "criterion_id": "EDU-1",
+      "status": "insufficient_documentation",
+      "rationale": "No patient education or setup plan is documented.",
+      "evidence": [],
+      "missing_documentation": [
+        "Patient education and supplier setup documentation (moot unless qualification is established)"
+      ]
+    },
+    {
+      "criterion_id": "ORD-1",
+      "status": "met",
+      "rationale": "A signed order with settings and supplier exists, though it was drafted at patient request against the documented assessment.",
+      "evidence": [
+        {"quote": "order drafted at patient request, signed by Dr. Samuel Ortiz, MD", "source": "clinical_note"}
+      ],
+      "missing_documentation": []
+    }
+  ],
+  "recommendation": "unlikely_to_qualify",
+  "summary": "This request is not supportable on current records: the sleep study (AHI 3.2) is below diagnostic thresholds and the treating clinician's own assessment is that testing does not support OSA. Submitting as-is would waste an authorization cycle and contradict the chart. The documented plan — CBT-I referral and reflux optimization — is the appropriate path; flag for clinician review rather than submission.",
+  "missing_documentation": [],
+  "draft_letter": null,
+  "groundedness": null
+}

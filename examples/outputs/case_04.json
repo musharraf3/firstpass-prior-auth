@@ -1,0 +1,58 @@
+{
+  "case_id": "case_04",
+  "policy_id": "cpap-osa",
+  "model": "claude-fable-5",
+  "mode": "offline-cache",
+  "findings": [
+    {
+      "criterion_id": "SLEEP-1",
+      "status": "met",
+      "rationale": "In-lab PSG documents AHI of 32 events/hour, well above the qualifying threshold of 15.",
+      "evidence": [
+        {"quote": "In-lab polysomnography on 06/10/2026 demonstrated severe obstructive sleep apnea with AHI of 32 events per hour and minimum SpO2 of 79%", "source": "clinical_note"}
+      ],
+      "missing_documentation": []
+    },
+    {
+      "criterion_id": "DX-1",
+      "status": "met",
+      "rationale": "OSA diagnosis is explicitly documented based on an accepted in-lab study.",
+      "evidence": [
+        {"quote": "Diagnosis: severe obstructive sleep apnea", "source": "clinical_note"}
+      ],
+      "missing_documentation": []
+    },
+    {
+      "criterion_id": "EVAL-1",
+      "status": "met",
+      "rationale": "A face-to-face evaluation documenting symptoms (snoring, witnessed apneas, Epworth 16) occurred on 05/28/2026, before the 06/10/2026 sleep study.",
+      "evidence": [
+        {"quote": "documented at the initial face-to-face evaluation on 05/28/2026 prior to testing", "source": "clinical_note"}
+      ],
+      "missing_documentation": []
+    },
+    {
+      "criterion_id": "EDU-1",
+      "status": "met",
+      "rationale": "Counseling and mask fitting are documented, and a supplier setup visit is scheduled.",
+      "evidence": [
+        {"quote": "Patient counseled today on CPAP use, mask fitting completed, and supplier setup visit scheduled for 06/24/2026", "source": "clinical_note"}
+      ],
+      "missing_documentation": []
+    },
+    {
+      "criterion_id": "ORD-1",
+      "status": "met",
+      "rationale": "Signed, dated order includes device settings (APAP 5-15 cm H2O) and supplier details.",
+      "evidence": [
+        {"quote": "Order for auto-titrating CPAP 5-15 cm H2O signed and dated today by Dr. Samuel Ortiz, MD", "source": "clinical_note"}
+      ],
+      "missing_documentation": []
+    }
+  ],
+  "recommendation": "ready_to_submit",
+  "summary": "Complete file: severe OSA (AHI 32) on in-lab PSG, explicit diagnosis, pre-test face-to-face evaluation, documented education and setup plan, and a fully specified signed order. Ready for submission as-is.",
+  "missing_documentation": [],
+  "draft_letter": "RE: Prior authorization request — CPAP therapy\nPatient: Denise Okafor (MRN SYN-100004)\n\nTo whom it may concern:\n\nI am requesting authorization for auto-titrating CPAP therapy for this 68-year-old patient with severe obstructive sleep apnea.\n\nThe patient was evaluated face-to-face on 05/28/2026 for loud snoring, witnessed apneas, and severe daytime sleepiness (Epworth score 16). In-lab polysomnography on 06/10/2026 demonstrated an AHI of 32 events per hour with oxygen desaturation to 79%, establishing a diagnosis of severe obstructive sleep apnea.\n\nCPAP is the standard of care for severe OSA and is medically necessary to reduce cardiovascular risk — particularly given comorbid hypertension — and to resolve disabling daytime sleepiness. The patient has been counseled on device use, mask fitting is complete, and supplier setup is scheduled for 06/24/2026.\n\nThe signed order of 06/17/2026 specifies auto-titrating CPAP at 5-15 cm H2O with heated humidifier.\n\nSupporting documentation enclosed: evaluation note of 05/28/2026, polysomnography report of 06/10/2026, clinic note of 06/17/2026, and the signed order.\n\nSincerely,\n[PROVIDER NAME], [CREDENTIALS]\nNPI: [NPI]",
+  "groundedness": null
+}

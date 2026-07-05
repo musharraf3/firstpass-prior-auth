@@ -1,0 +1,62 @@
+{
+  "case_id": "case_03",
+  "policy_id": "home-oxygen",
+  "model": "claude-fable-5",
+  "mode": "offline-cache",
+  "findings": [
+    {
+      "criterion_id": "HYPOX-1",
+      "status": "not_met",
+      "rationale": "SpO2 of 89% only qualifies with a documented secondary condition (cor pulmonale, dependent edema, or hematocrit >56%), and the note explicitly documents none are present.",
+      "evidence": [
+        {"quote": "Resting room-air SpO2 in clinic 89% during this acute illness", "source": "clinical_note"},
+        {"quote": "No documented cor pulmonale, no dependent edema on exam, hematocrit 41%", "source": "clinical_note"}
+      ],
+      "missing_documentation": []
+    },
+    {
+      "criterion_id": "TEST-1",
+      "status": "not_met",
+      "rationale": "The saturation was measured during an acute COPD exacerbation, not in a chronic stable state.",
+      "evidence": [
+        {"quote": "worsening cough, increased sputum, and dyspnea consistent with an acute COPD exacerbation", "source": "clinical_note"}
+      ],
+      "missing_documentation": []
+    },
+    {
+      "criterion_id": "DX-1",
+      "status": "met",
+      "rationale": "COPD is documented in the note and problem list.",
+      "evidence": [
+        {"quote": "74M with COPD presenting", "source": "clinical_note"}
+      ],
+      "missing_documentation": []
+    },
+    {
+      "criterion_id": "ALT-1",
+      "status": "met",
+      "rationale": "The patient is on maintenance tiotropium per the medication list.",
+      "evidence": [
+        {"quote": "Tiotropium 18 mcg inhaled daily", "source": "chart"}
+      ],
+      "missing_documentation": []
+    },
+    {
+      "criterion_id": "ORD-1",
+      "status": "met",
+      "rationale": "Signed order specifies flow rate (2 L/min with exertion), frequency, and a 3-month duration.",
+      "evidence": [
+        {"quote": "Order for home oxygen sent; signed by Dr. Priya Nair, MD", "source": "clinical_note"},
+        {"quote": "2 L/min with exertion", "source": "order"}
+      ],
+      "missing_documentation": []
+    }
+  ],
+  "recommendation": "unlikely_to_qualify",
+  "summary": "Based on current records this request is unlikely to qualify: the borderline SpO2 of 89% requires a documented secondary condition (none present), and it was measured during an acute exacerbation rather than a stable state. The documented plan to retest at baseline in 2 weeks is the right path — if stable-state testing shows SpO2 at or below 88% (or 89% with a secondary condition), a new request would be supportable. Clinician review advised before any submission.",
+  "missing_documentation": [
+    "Stable-state retest after exacerbation resolves (pulmonology follow-up already scheduled)"
+  ],
+  "draft_letter": null,
+  "groundedness": null
+}

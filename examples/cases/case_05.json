@@ -1,0 +1,26 @@
+{
+  "case_id": "case_05",
+  "policy_id": "cpap-osa",
+  "synthetic": true,
+  "one_liner": "Mild OSA (AHI 9) with daytime sleepiness — but the pre-test evaluation note is missing",
+  "patient": {
+    "name": "Gary Lindqvist (SYNTHETIC)",
+    "dob": "1962-01-15",
+    "mrn": "SYN-100005"
+  },
+  "chart": {
+    "problem_list": ["Obstructive sleep apnea (new)", "Hypertension"],
+    "medications": ["Losartan 50 mg daily"]
+  },
+  "test_results": {
+    "sleep_study": "Home sleep apnea test 2026-06-20: REI 9 events/hour, minimum SpO2 84%"
+  },
+  "clinical_note": "Telehealth results review 06/27/2026. 64M completed a home sleep apnea test on 06/20/2026 showing REI of 9 events per hour with minimum SpO2 of 84%, consistent with mild obstructive sleep apnea. He reports significant daytime sleepiness, dozing during afternoon meetings, and his hypertension remains difficult to control on losartan. The HSAT was ordered directly through an online intake questionnaire; no in-person or telehealth evaluation visit occurred before the test. Recommend CPAP therapy given symptomatic mild OSA with hypertension. CPAP order signed by Dr. Lena Fischer, DO. Supplier will contact patient for setup and education.",
+  "order": {
+    "item": "CPAP with heated humidifier",
+    "settings": "Fixed pressure 8 cm H2O",
+    "supplier": "Sunrise Home Medical (SYNTHETIC)",
+    "signed_by": "Dr. Lena Fischer, DO",
+    "signed_date": "2026-06-27"
+  }
+}

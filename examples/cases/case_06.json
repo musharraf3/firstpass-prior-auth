@@ -1,0 +1,26 @@
+{
+  "case_id": "case_06",
+  "policy_id": "cpap-osa",
+  "synthetic": true,
+  "one_liner": "AHI 3.2 — below any qualifying threshold; the honest 'this does not qualify' case",
+  "patient": {
+    "name": "Miriam Castellanos (SYNTHETIC)",
+    "dob": "1967-09-08",
+    "mrn": "SYN-100006"
+  },
+  "chart": {
+    "problem_list": ["Snoring", "Insomnia", "GERD"],
+    "medications": ["Omeprazole 20 mg daily"]
+  },
+  "test_results": {
+    "sleep_study": "In-lab polysomnography 2026-06-12: AHI 3.2 events/hour, minimum SpO2 92%"
+  },
+  "clinical_note": "Sleep medicine clinic 06/19/2026. 58F evaluated face-to-face on 05/30/2026 for snoring and poor sleep prior to testing. In-lab polysomnography on 06/12/2026 showed AHI of 3.2 events per hour with minimum SpO2 of 92%, which does not meet diagnostic thresholds for obstructive sleep apnea. Sleep fragmentation appears driven by insomnia and reflux symptoms. Patient strongly requests CPAP because her brother uses one and reports better sleep. Discussed that testing does not support OSA; will pursue CBT-I referral and reflux optimization. Patient insists on CPAP trial; order drafted at patient request, signed by Dr. Samuel Ortiz, MD.",
+  "order": {
+    "item": "CPAP with heated humidifier",
+    "settings": "Fixed pressure 6 cm H2O",
+    "supplier": "Sunrise Home Medical (SYNTHETIC)",
+    "signed_by": "Dr. Samuel Ortiz, MD",
+    "signed_date": "2026-06-19"
+  }
+}

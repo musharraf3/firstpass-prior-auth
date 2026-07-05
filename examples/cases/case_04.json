@@ -1,0 +1,26 @@
+{
+  "case_id": "case_04",
+  "policy_id": "cpap-osa",
+  "synthetic": true,
+  "one_liner": "Severe OSA (AHI 32) with complete workup — clean, complete file",
+  "patient": {
+    "name": "Denise Okafor (SYNTHETIC)",
+    "dob": "1958-05-21",
+    "mrn": "SYN-100004"
+  },
+  "chart": {
+    "problem_list": ["Obstructive sleep apnea", "Hypertension", "Obesity (BMI 34)"],
+    "medications": ["Amlodipine 10 mg daily"]
+  },
+  "test_results": {
+    "sleep_study": "In-lab polysomnography 2026-06-10: AHI 32 events/hour, minimum SpO2 79%"
+  },
+  "clinical_note": "Sleep medicine clinic 06/17/2026. 68F referred for loud snoring, witnessed apneas reported by spouse, and severe daytime sleepiness with Epworth score 16, documented at the initial face-to-face evaluation on 05/28/2026 prior to testing. In-lab polysomnography on 06/10/2026 demonstrated severe obstructive sleep apnea with AHI of 32 events per hour and minimum SpO2 of 79%. Diagnosis: severe obstructive sleep apnea. Recommend CPAP therapy. Patient counseled today on CPAP use, mask fitting completed, and supplier setup visit scheduled for 06/24/2026. Order for auto-titrating CPAP 5-15 cm H2O signed and dated today by Dr. Samuel Ortiz, MD.",
+  "order": {
+    "item": "Auto-titrating CPAP with heated humidifier",
+    "settings": "APAP 5-15 cm H2O",
+    "supplier": "Sunrise Home Medical (SYNTHETIC)",
+    "signed_by": "Dr. Samuel Ortiz, MD",
+    "signed_date": "2026-06-17"
+  }
+}

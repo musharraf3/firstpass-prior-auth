@@ -1,0 +1,68 @@
+{
+  "case_id": "case_05",
+  "policy_id": "cpap-osa",
+  "model": "claude-fable-5",
+  "mode": "offline-cache",
+  "findings": [
+    {
+      "criterion_id": "SLEEP-1",
+      "status": "met",
+      "rationale": "REI of 9 falls in the 5-14 range, which qualifies with documented symptoms — and both excessive daytime sleepiness and difficult-to-control hypertension are documented.",
+      "evidence": [
+        {"quote": "REI of 9 events per hour with minimum SpO2 of 84%", "source": "clinical_note"},
+        {"quote": "He reports significant daytime sleepiness, dozing during afternoon meetings", "source": "clinical_note"},
+        {"quote": "his hypertension remains difficult to control on losartan", "source": "clinical_note"}
+      ],
+      "missing_documentation": []
+    },
+    {
+      "criterion_id": "DX-1",
+      "status": "met",
+      "rationale": "Mild OSA diagnosis is documented based on a home sleep apnea test.",
+      "evidence": [
+        {"quote": "consistent with mild obstructive sleep apnea", "source": "clinical_note"}
+      ],
+      "missing_documentation": []
+    },
+    {
+      "criterion_id": "EVAL-1",
+      "status": "not_met",
+      "rationale": "The note explicitly documents that no clinical evaluation occurred before the sleep test — the HSAT was ordered from an online questionnaire.",
+      "evidence": [
+        {"quote": "The HSAT was ordered directly through an online intake questionnaire; no in-person or telehealth evaluation visit occurred before the test", "source": "clinical_note"}
+      ],
+      "missing_documentation": [
+        "Clinical evaluation documenting OSA signs/symptoms; plan may require evaluation followed by repeat testing depending on the payer"
+      ]
+    },
+    {
+      "criterion_id": "EDU-1",
+      "status": "insufficient_documentation",
+      "rationale": "The note says the supplier will contact the patient, but no education has been provided and no setup appointment with a date is documented.",
+      "evidence": [
+        {"quote": "Supplier will contact patient for setup and education", "source": "clinical_note"}
+      ],
+      "missing_documentation": [
+        "Documented patient education or a scheduled supplier setup appointment"
+      ]
+    },
+    {
+      "criterion_id": "ORD-1",
+      "status": "met",
+      "rationale": "Signed order includes fixed pressure setting and supplier details.",
+      "evidence": [
+        {"quote": "CPAP order signed by Dr. Lena Fischer, DO", "source": "clinical_note"},
+        {"quote": "Fixed pressure 8 cm H2O", "source": "order"}
+      ],
+      "missing_documentation": []
+    }
+  ],
+  "recommendation": "gaps_found",
+  "summary": "The clinical picture supports CPAP (REI 9 with daytime sleepiness and hypertension), but the file has a serious process gap: no clinical evaluation preceded the sleep test, which many plans require. Recommend completing a clinical evaluation and confirming with the payer whether the existing HSAT is acceptable or must be repeated after the evaluation, and documenting the supplier education plan before submitting.",
+  "missing_documentation": [
+    "Clinical evaluation documenting OSA signs/symptoms (payer may require evaluation before testing — confirm whether HSAT must be repeated)",
+    "Documented patient education or a scheduled supplier setup appointment"
+  ],
+  "draft_letter": "RE: Prior authorization request — CPAP therapy\nPatient: Gary Lindqvist (MRN SYN-100005)\n\nTo whom it may concern:\n\nI am requesting authorization for CPAP therapy for this 64-year-old patient with mild obstructive sleep apnea.\n\nA home sleep apnea test on 06/20/2026 demonstrated an REI of 9 events per hour with desaturation to 84%. The patient reports significant daytime sleepiness with dozing during afternoon meetings, and his hypertension remains difficult to control on losartan — qualifying comorbid symptoms for CPAP at this REI level.\n\n[PENDING — DO NOT SUBMIT UNTIL RESOLVED]\n1. Attach clinical evaluation note documenting OSA signs/symptoms: [ENCOUNTER REFERENCE]\n2. Confirm with payer whether the existing HSAT is acceptable given evaluation timing: [YES/NO]\n3. Attach documentation of patient education/supplier setup: [DETAILS]\n\nThe signed order of 06/27/2026 specifies CPAP at a fixed pressure of 8 cm H2O with heated humidifier.\n\nSincerely,\n[PROVIDER NAME], [CREDENTIALS]\nNPI: [NPI]",
+  "groundedness": null
+}

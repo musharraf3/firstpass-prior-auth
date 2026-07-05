@@ -1,0 +1,138 @@
+# FirstPass — get prior authorizations right the first time
+
+**An AI documentation copilot that reviews prior-auth requests *before* they're submitted — so patients aren't stuck waiting on preventable denials.**
+
+Built with Claude (`claude-fable-5`) · Python 3.10+ · Zero dependencies for the demo · MIT license
+
+---
+
+## The problem
+
+Prior authorization is one of the most painful bottlenecks in US healthcare:
+
+- **95%** of physicians say prior auth delays access to necessary care, and **26%** report it led to a serious adverse event for a patient — hospitalization, permanent impairment, or death ([2025 AMA survey](https://www.ama-assn.org/system/files/prior-authorization-survey.pdf))
+- **79%** report patients abandoning treatment because of prior-auth friction ([AMA](https://www.ama-assn.org/press-center/ama-press-releases/ama-survey-prior-authorization-reform-pledge-falls-short-physicians))
+- A large share of denials aren't about eligibility at all — they're about **incomplete or missing documentation** that gets discovered only after submission, restarting the clock on a sick patient
+
+Starting January 2026, [CMS-0057-F](https://www.cms.gov/newsroom/fact-sheets/cms-interoperability-prior-authorization-final-rule-cms-0057-f) requires payers to decide expedited requests in 72 hours, give specific denial reasons, and stand up Prior Authorization APIs by 2027. The industry is building faster *pipes*. FirstPass attacks the other half of the problem: **the quality of what goes into the pipe.**
+
+## What it does
+
+Give FirstPass a case file (chart + clinical note + order) and a coverage policy. It:
+
+1. **Reviews every coverage criterion** — met / not met / insufficient documentation — with verbatim evidence quotes from the record
+2. **Runs a groundedness guard**: every quote is re-verified *in code* against the source file; anything the model can't back up verbatim is flagged for human review, not silently trusted
+3. **Lists the exact missing documents** that would otherwise become a denial
+4. **Drafts the medical-necessity letter** for the clinician to review, edit, and sign
+
+## What it deliberately does NOT do
+
+- ❌ It does **not** make coverage or approve/deny decisions — it reviews documentation completeness for the *submitting* provider
+- ❌ It does **not** give medical advice or replace clinical judgment — every output is a draft for a human
+- ❌ It does **not** help misrepresent anything — when a case doesn't qualify (see `case_06`), it says so and defers to the clinician
+
+## 60-second demo — no API key, no pip install
+
+```bash
+git clone https://github.com/musharraf3/firstpass-prior-auth.git
+cd firstpass-prior-auth
+python3 -m priorauth review --case examples/cases/case_02.json --offline
+```
+
+Offline mode replays bundled outputs pre-generated with Claude Fable 5, and the groundedness guard still runs live on your machine. Sample output:
+
+```text
+  [GAP]   HYPOX-1: Qualifying hypoxemia documented at rest on room air
+          The note mentions low saturation but records no actual value. ...
+          evidence (clinical_note, verified): "Nurse noted low oxygen saturation at check-in"
+          needs: Room-air resting SpO2 or ABG PaO2 value, with date and conditions
+
+  [MET]   DX-1: Documented diagnosis of a chronic lung disease
+          evidence (clinical_note, verified): "79M with COPD presents for follow-up"
+          evidence (clinical_note, !! COULD NOT VERIFY QUOTE IN SOURCE !!):
+              "chronic obstructive pulmonary disease confirmed on spirometry"
+
+>> GAPS FOUND — fix the items below before submitting.
+
+Groundedness guard: 4/5 evidence quotes verified against the source record.
+  ! flagged for human review: [DX-1] "chronic obstructive pulmonary disease confirmed on spirometry"
+```
+
+That flagged quote is the guard doing its job: the model expanded "COPD" into a claim about spirometry that isn't in the record — caught in code, surfaced to the human.
+
+Live mode (real API calls with `claude-fable-5`):
+
+```bash
+pip install anthropic
+export ANTHROPIC_API_KEY=sk-ant-...
+python3 -m priorauth review --case examples/cases/case_01.json
+```
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Case file<br/>chart + note + order] --> C
+    B[Coverage policy<br/>criteria JSON] --> C
+    C[Claude Fable 5<br/>criterion-by-criterion review<br/>+ verbatim evidence] --> D
+    D[Groundedness guard<br/>code-level quote verification] --> E
+    C --> F[Draft medical-necessity letter]
+    E --> G[Gap report:<br/>met / not met / missing docs]
+    F --> H
+    G --> H[Human reviews,<br/>fixes gaps, signs, submits]
+```
+
+Design choices that matter in production:
+
+- **Structured outputs, typed end to end** — the model returns JSON validated into typed dataclasses; no free-text parsing downstream
+- **Trust but verify** — LLM evidence is only as good as its grounding, so verification is deterministic code, not another model call
+- **Conservative by instruction** — when in doubt, the model is prompted to say "insufficient documentation" rather than guess
+- **Offline reproducibility** — bundled fixtures make the demo and the eval suite runnable by anyone, instantly, for free
+
+## Evals
+
+Every claim above is measured, not vibes. Six synthetic cases (clean approvals, missing-documentation traps, borderline values, and a does-not-qualify case) with human-authored gold labels at the criterion level:
+
+| Metric | Result |
+|---|---|
+| Criterion-level status accuracy | **28/30 (93.3%)** |
+| Overall recommendation accuracy | **6/6** |
+| Evidence groundedness (verbatim-verified quotes) | **35/36 (97.2%)** |
+
+```bash
+python3 evals/run_evals.py          # score bundled outputs (free)
+python3 evals/run_evals.py --live   # regenerate with the API, then score
+```
+
+Full breakdown and error analysis: [`evals/results.md`](evals/results.md). The two criterion-level misses are instructive — one "met" on thin evidence, one over-conservative call — both visible and quoted, which is the point: **draft fast, verify everything.**
+
+## Project structure
+
+```
+priorauth/          # package: agent (live), offline mode, grounding guard, CLI
+data/policies/      # illustrative coverage policies (simplified from public Medicare criteria)
+examples/cases/     # 6 synthetic patient cases — no real patient data anywhere
+examples/outputs/   # pre-generated Fable 5 reviews for offline mode
+evals/              # gold labels + eval harness + results
+```
+
+## Roadmap
+
+- FHIR R4 input (DocumentReference/Bundle) to align with CMS-0057-F Prior Authorization APIs
+- Policy ingestion: parse criteria directly from public NCD/LCD text
+- A second reviewer pass that critiques borderline findings before the human sees them
+- Larger eval set with adversarial cases (contradictory notes, stale test dates)
+
+## Responsible use
+
+All patient data in this repository is **synthetic**. Policies are **illustrative** simplifications of publicly available Medicare coverage criteria and must not be used for real coverage or clinical decisions. This is a personal weekend project for learning and demonstration — see [DISCLAIMER.md](DISCLAIMER.md).
+
+## Author
+
+**Musharraf Shaikh** — healthcare data professional building at the intersection of AI and US healthcare. [LinkedIn](https://www.linkedin.com/in/musharraf-shaikh/)
+
+Built over the July 4th 2026 long weekend in Claude Cowork, pair-building with Claude Fable 5 — from use-case discovery to code, evals, and docs.
+
+*Personal project. Views and code are my own — not affiliated with, endorsed by, or based on any employer's data, processes, or systems.*
+
+MIT License — see [LICENSE](LICENSE).
