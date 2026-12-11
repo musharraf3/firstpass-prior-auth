@@ -60,12 +60,12 @@ Groundedness guard: 4/5 evidence quotes verified against the source record.
 
 That flagged quote is the guard doing its job: the model expanded "COPD" into a claim about spirometry that isn't in the record — caught in code, surfaced to the human.
 
-Live mode (real API calls with `claude-fable-5`):
+Live mode (real API calls with `claude-fable-5`): Requires explicit `--live`; send synthetic data only.
 
 ```bash
 pip install anthropic
 export ANTHROPIC_API_KEY=sk-ant-...
-python3 -m priorauth review --case examples/cases/case_01.json
+python3 -m priorauth review --case examples/cases/case_01.json --live
 ```
 
 ## How it works

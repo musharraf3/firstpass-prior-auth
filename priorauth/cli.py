@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -75,9 +74,7 @@ def cmd_review(args: argparse.Namespace) -> int:
     case = json.loads(Path(args.case).read_text(encoding="utf-8"))
     policy = load_policy(case["policy_id"])
 
-    offline = args.offline or not os.environ.get("ANTHROPIC_API_KEY")
-    if offline and not args.offline:
-        print("(no ANTHROPIC_API_KEY found — falling back to offline demo mode)\n")
+    offline = not args.live
 
     if offline:
         from .offline import run_offline_review
@@ -109,7 +106,9 @@ def main(argv: list[str] | None = None) -> int:
 
     p_review = sub.add_parser("review", help="Review a case file against its policy")
     p_review.add_argument("--case", required=True, help="Path to a case JSON file")
-    p_review.add_argument("--offline", action="store_true", help="Use bundled demo outputs")
+    mode = p_review.add_mutually_exclusive_group()
+    mode.add_argument("--offline", action="store_true", help="Use bundled results (default)")
+    mode.add_argument("--live", action="store_true", help="Explicitly send case data to Anthropic; use synthetic data only")
     p_review.add_argument("--json", action="store_true", help="Print raw JSON result")
     p_review.set_defaults(func=cmd_review)
 

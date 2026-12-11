@@ -11,6 +11,8 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .safe_paths import scoped_file
+
 POLICY_DIR = Path(__file__).resolve().parent.parent / "data" / "policies"
 
 
@@ -33,7 +35,7 @@ class Policy:
 
 
 def load_policy(policy_id: str) -> Policy:
-    path = POLICY_DIR / f"{policy_id}.json"
+    path = scoped_file(POLICY_DIR, f"{policy_id}.json")
     if not path.exists():
         available = ", ".join(p.stem for p in sorted(POLICY_DIR.glob("*.json")))
         raise FileNotFoundError(f"Unknown policy '{policy_id}'. Available: {available}")

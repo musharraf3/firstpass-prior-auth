@@ -25,6 +25,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from priorauth.safe_paths import scoped_file  # noqa: E402
+
 from priorauth.grounding import apply_groundedness_guard  # noqa: E402
 from priorauth.models import ReviewResult  # noqa: E402
 from priorauth.policies import load_policy  # noqa: E402
@@ -41,7 +43,7 @@ def load_result(case: dict, live: bool) -> ReviewResult:
 
         return run_live_review(case, load_policy(case["policy_id"]))
     result = ReviewResult.from_dict(
-        json.loads((OUTPUTS / f"{case['case_id']}.json").read_text(encoding="utf-8"))
+        json.loads((scoped_file(OUTPUTS, f"{case['case_id']}.json")).read_text(encoding="utf-8"))
     )
     return apply_groundedness_guard(result, case)
 
