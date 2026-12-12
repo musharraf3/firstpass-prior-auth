@@ -1,4 +1,4 @@
-# Quote guard: old fuzzy match vs. strict check (FirstPass)
+# Quote guard: old fuzzy match vs. strict check (ClearAnswer)
 
 Real quotes from the recorded model outputs in examples/outputs: 36.
 
@@ -9,8 +9,12 @@ Real quotes from the recorded model outputs in examples/outputs: 36.
 | Tampered: dropped negation (5) | 5 | 0 |
 | Tampered: added negation (2) | 2 | 0 |
 | Tampered: swapped word (9) | 9 | 0 |
+| Tampered: flipped sign (18) | 18 | 0 |
+| Tampered: added comparison (18) | 18 | 0 |
+| Tampered: un-/in- antonym (2) | 2 | 0 |
+| Tampered: cut off a negation (7) | 7 | 0 |
 
 Each tampered quote is a real quote with one edit that changes its meaning.
 A tampered quote the guard accepts would be shown to a reader as verified.
 
-Reasons the strict check gave: changes_number 18, changes_wording 9, changes_negation 6, cuts_off_negation 1
+Reasons the strict check gave: changes_number 36, changes_operator 18, changes_wording 11, cuts_off_negation 8, changes_negation 6
