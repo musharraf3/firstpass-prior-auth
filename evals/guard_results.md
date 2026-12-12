@@ -1,4 +1,4 @@
-# Quote guard: old fuzzy match vs. strict check (ClearAnswer)
+# Quote guard: old fuzzy match vs. strict check (FirstPass)
 
 Real quotes from the recorded model outputs in examples/outputs: 36.
 

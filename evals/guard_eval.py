@@ -264,7 +264,7 @@ def run(pairs: list[tuple[str, str]], title: str) -> str:
 
 
 def main() -> None:
-    md = run(load_pairs(), "ClearAnswer")
+    md = run(load_pairs(), "FirstPass")
     (ROOT / "evals" / "guard_results.md").write_text(md, encoding="utf-8")
     print(md)
 
