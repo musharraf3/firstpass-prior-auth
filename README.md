@@ -111,7 +111,9 @@ Full breakdown and error analysis: [`evals/results.md`](evals/results.md). The t
 Every quote the model cites is now checked token for token against its source.
 Case, spacing and punctuation are ignored, except where they carry meaning: the
 sign on a number or an amount (`-$50` is not `$50`), a currency symbol, an
-amount in parentheses, a decimal point, a percent sign, comparison operators
+amount in parentheses, a decimal point, a decimal comma, the separator inside
+a range, fraction, ratio or time (`10-20`, `1/2`, `120/80` and `10:30` never
+pass as `10 20` or `12`), a percent sign, comparison operators
 such as `<`, `>=` and `!=`, any other math symbol such as `≈`, and sentence
 breaks, so two fragments of the source cannot be joined into one claim. The
 only other tolerance is an explicit list of British and American spellings
@@ -130,14 +132,14 @@ an added comparison, an added or dropped "not", a swapped key word, an un- or
 in- prefix, a credit sign on an amount, an added math symbol, or a quote cut off
 just after a "not") and counts what each guard would still show as verified. It
 also lifts passages from the sources that a careless model could cite: from
-four to eight words after a negation, and across a sentence break with the
-break dropped. No API key needed; results are in
+four to eight words after a negation, across a sentence break with the break
+dropped, and around a range, fraction or date with its separator dropped. No API key needed; results are in
 [`evals/guard_results.md`](evals/guard_results.md).
 
 | | Old guard | Strict check |
 |---|---|---|
 | Real quotes verified | 35 of 36 | 35 of 36 |
-| Edited or lifted quotes shown as verified | 140 of 140 | 0 of 140 |
+| Edited or lifted quotes shown as verified | 175 of 175 | 0 of 175 |
 
 When a quote fails, the reviewer sees why: a number differs, a comparison
 differs, a negation differs, the wording differs, the quote joins two sentences,
