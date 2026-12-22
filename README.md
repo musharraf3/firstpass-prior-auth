@@ -21,7 +21,7 @@ Starting January 2026, [CMS-0057-F](https://www.cms.gov/newsroom/fact-sheets/cms
 Give FirstPass a case file (chart + clinical note + order) and a coverage policy. It:
 
 1. **Reviews every coverage criterion** — met / not met / insufficient documentation — with verbatim evidence quotes from the record
-2. **Runs a groundedness guard**: every quote is re-verified *in code* against the source file; anything the model can't back up verbatim is flagged for human review, not silently trusted
+2. **Runs a groundedness guard**: every quote is re-verified *in code* against its named record section (note, chart, order or test results); unknown or missing sections require review; symbols such as ≤ and ° are kept as written; anything the model can't back up verbatim is flagged for human review, not silently trusted
 3. **Checks the recommendation in code**: "ready to submit" never stands if a criterion was skipped, duplicated, unknown, marked not met or insufficient, or marked met without a quote the guard could verify; it becomes "gaps found" and the CLI shows why; a clean check still means clinician review, not clinical readiness (`priorauth/rules.py`)
 4. **Lists the exact missing documents** that would otherwise become a denial
 5. **Drafts the medical-necessity letter** for the clinician to review, edit, and sign
