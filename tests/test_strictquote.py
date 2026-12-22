@@ -310,6 +310,8 @@ class NumericFormatRegressionTests(TestCase):
             ("resting hypoxemia", "Resting hypoxemia has resolved."),
             ("resting hypoxemia", "Resting hypoxemia was not present on repeat testing."),
             ("excessive daytime sleepiness", "Epworth 6, excessive daytime sleepiness unlikely."),
+            ("obstructive sleep apnea", "Obstructive sleep apnea not confirmed."),
+            ("pulmonary hypertension", "Pulmonary hypertension denied."),
         ]:
             with self.subTest(quote=quote, source=src):
                 c = check_quote(quote, src)

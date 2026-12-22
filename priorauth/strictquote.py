@@ -45,7 +45,7 @@ Clinical notes also negate and hedge with phrases. Before the quote,
 as a negation; "possible", "suspected", "evaluate for" and "family history
 of" block it as a qualifier ("cuts_off_qualifier"). Right after it, within
 three tokens of the same clause, "ruled out", "unlikely", "resolved",
-"excluded", "negative" and "was not" block it as a negation, and
+"excluded", "negative", "denied", "absent" and an immediate "not" or "was not" block it as a negation, and
 "suspected" or "possible" as a qualifier. "History of" is not a cue: a
 history of stroke is itself qualifying evidence in the bundled CPAP policy.
 
@@ -93,7 +93,7 @@ PRE_QUALIFIER_PHRASES = (
 )
 # Right after the quote, in the same clause and within a few tokens:
 # "obstructive sleep apnea was ruled out", "resting hypoxemia has resolved".
-POST_NEGATION_TOKENS = frozenset({"ruled", "unlikely", "resolved", "excluded", "negative"})
+POST_NEGATION_TOKENS = frozenset({"ruled", "unlikely", "resolved", "excluded", "negative", "denied", "absent"})
 POST_QUALIFIER_TOKENS = frozenset({"suspected", "questionable", "possible"})
 POST_WINDOW = 3
 
@@ -364,7 +364,11 @@ def _after(end: int, src: Tokens, tokens: frozenset[str], negations: bool = Fals
         for x in range(end, min(end + POST_WINDOW, len(src.toks)))
         if src.clause[x] == src.clause[end - 1]
     ]
+    # A following contrast starts a different claim; do not borrow its cue.
+    nxt = nxt[:next((i for i, token in enumerate(nxt) if token in CONTRASTS), len(nxt))]
     if any(t in tokens for t in nxt):
+        return True
+    if negations and nxt and nxt[0] == "not":
         return True
     if negations and len(nxt) >= 2 and nxt[0] in _COPULAS and nxt[1] in NEGATIONS:
         return True

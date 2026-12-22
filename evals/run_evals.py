@@ -9,6 +9,8 @@ Scores model review outputs against human-authored gold labels:
 Usage:
   python evals/run_evals.py            # score bundled offline outputs (no API key needed)
   python evals/run_evals.py --live     # regenerate outputs with the API first, then score
+  python evals/run_evals.py --check    # fail if the bundled outputs no longer reproduce
+                                       # evals/results.md (CI runs this)
 
 Writes evals/results.md and prints a summary. Exit code 1 if any case fails to load.
 """
@@ -30,6 +32,7 @@ from priorauth.safe_paths import scoped_file  # noqa: E402
 from priorauth.grounding import apply_groundedness_guard  # noqa: E402
 from priorauth.models import ReviewResult  # noqa: E402
 from priorauth.policies import load_policy  # noqa: E402
+from priorauth.rules import apply_review_rules  # noqa: E402
 
 CASES = ROOT / "examples" / "cases"
 OUTPUTS = ROOT / "examples" / "outputs"
@@ -45,12 +48,16 @@ def load_result(case: dict, live: bool) -> ReviewResult:
     result = ReviewResult.from_dict(
         json.loads((scoped_file(OUTPUTS, f"{case['case_id']}.json")).read_text(encoding="utf-8"))
     )
-    return apply_groundedness_guard(result, case)
+    result = apply_groundedness_guard(result, case)
+    return apply_review_rules(result, load_policy(case['policy_id']))
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--live", action="store_true", help="Regenerate outputs via API")
+    parser.add_argument("--check", action="store_true",
+                        help="Do not write results.md; exit 1 if it would change "
+                             "(the Generated date aside)")
     args = parser.parse_args()
 
     rows, rec_correct = [], 0
@@ -78,7 +85,8 @@ def main() -> int:
                 crit_correct += 1
                 n_ok += 1
 
-        rec_ok = result.recommendation.value == gold["recommendation"]
+        # Keep raw model recommendation separate from code-overridden review status.
+        rec_ok = (result.model_recommendation or result.recommendation.value) == gold["recommendation"]
         rec_correct += rec_ok
 
         g_report = result.groundedness
@@ -149,7 +157,23 @@ list alone) or was over-conservative (marking scheduled patient education as
 insufficient). Both error types are visible, quoted, and cheap for a human
 reviewer to catch — which is the design goal: draft fast, verify everything.
 """
-    (ROOT / "evals" / "results.md").write_text(md, encoding="utf-8")
+    results_path = ROOT / "evals" / "results.md"
+    if args.check:
+        def body(text: str) -> list[str]:
+            return [ln for ln in text.splitlines() if not ln.startswith("Generated ")]
+        old_lines, new_lines = body(results_path.read_text(encoding="utf-8")), body(md)
+        if old_lines != new_lines:
+            print("The bundled outputs no longer reproduce evals/results.md:", file=sys.stderr)
+            for ln in new_lines:
+                if ln not in old_lines:
+                    print(f"  + {ln}", file=sys.stderr)
+            for ln in old_lines:
+                if ln not in new_lines:
+                    print(f"  - {ln}", file=sys.stderr)
+            return 1
+        print("OK: the bundled outputs reproduce evals/results.md")
+        return 0
+    results_path.write_text(md, encoding="utf-8")
     print(
         f"\nTOTAL: criteria {crit_correct}/{crit_total} ({crit_acc:.1%}) | "
         f"recommendations {rec_correct}/{n_cases} | "
