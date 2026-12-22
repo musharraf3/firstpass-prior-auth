@@ -30,6 +30,7 @@ from priorauth.safe_paths import scoped_file  # noqa: E402
 from priorauth.grounding import apply_groundedness_guard  # noqa: E402
 from priorauth.models import ReviewResult  # noqa: E402
 from priorauth.policies import load_policy  # noqa: E402
+from priorauth.rules import apply_review_rules  # noqa: E402
 
 CASES = ROOT / "examples" / "cases"
 OUTPUTS = ROOT / "examples" / "outputs"
@@ -45,7 +46,8 @@ def load_result(case: dict, live: bool) -> ReviewResult:
     result = ReviewResult.from_dict(
         json.loads((scoped_file(OUTPUTS, f"{case['case_id']}.json")).read_text(encoding="utf-8"))
     )
-    return apply_groundedness_guard(result, case)
+    result = apply_groundedness_guard(result, case)
+    return apply_review_rules(result, load_policy(case["policy_id"]))
 
 
 def main() -> int:
@@ -78,7 +80,10 @@ def main() -> int:
                 crit_correct += 1
                 n_ok += 1
 
-        rec_ok = result.recommendation.value == gold["recommendation"]
+        # Scored on the model's own recommendation, before any change in code,
+        # so the code checks never flatter the model.
+        rec_ok = (result.model_recommendation or result.recommendation.value) \
+            == gold["recommendation"]
         rec_correct += rec_ok
 
         g_report = result.groundedness

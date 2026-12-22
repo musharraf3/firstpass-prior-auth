@@ -47,6 +47,8 @@ def _print_result(result: ReviewResult, policy) -> None:
             print(f"          needs: {m}")
         print()
     print(REC_BANNER[result.recommendation])
+    for note in result.review_notes:
+        print(f"   code check: {note}")
     print(f"\nSummary: {result.summary}")
     if result.missing_documentation:
         print("\nTo-do before submission:")

@@ -18,6 +18,7 @@ from . import MODEL
 from .grounding import apply_groundedness_guard
 from .models import CriterionFinding, Recommendation, ReviewResult
 from .policies import Policy
+from .rules import apply_review_rules
 
 SYSTEM_PROMPT = """You are a prior-authorization documentation reviewer assisting a \
 clinic's staff BEFORE they submit a request to a payer. You review whether the \
@@ -119,4 +120,5 @@ def run_live_review(case: dict, policy: Policy) -> ReviewResult:
         )
         result.draft_letter = letter_msg.content[0].text.strip()
 
-    return apply_groundedness_guard(result, case)
+    result = apply_groundedness_guard(result, case)
+    return apply_review_rules(result, policy)

@@ -1,0 +1,116 @@
+"""Tests for the code checks on the model's recommendation (priorauth/rules.py)."""
+
+from __future__ import annotations
+
+import json
+import unittest
+from pathlib import Path
+
+from priorauth.grounding import apply_groundedness_guard
+from priorauth.models import (
+    CriterionFinding,
+    CriterionStatus,
+    EvidenceQuote,
+    Recommendation,
+    ReviewResult,
+)
+from priorauth.policies import load_policy
+from priorauth.rules import apply_review_rules
+
+ROOT = Path(__file__).resolve().parent.parent
+POLICY = load_policy("home-oxygen")
+IDS = [c.id for c in POLICY.criteria]
+
+
+def finding(cid, status=CriterionStatus.MET, verified=True, evidence=True):
+    ev = [EvidenceQuote(quote="q", source="clinical_note", verified=verified)] if evidence else []
+    return CriterionFinding(criterion_id=cid, status=status, rationale="r", evidence=ev,
+                            missing_documentation=[])
+
+
+def review(findings, rec=Recommendation.READY_TO_SUBMIT):
+    return ReviewResult(case_id="t", policy_id=POLICY.id, model="m", mode="test",
+                        findings=findings, recommendation=rec, summary="s")
+
+
+class TestReadyNeedsACompleteReview(unittest.TestCase):
+    def test_clean_review_stays_ready(self):
+        r = apply_review_rules(review([finding(c) for c in IDS]), POLICY)
+        self.assertEqual(r.recommendation, Recommendation.READY_TO_SUBMIT)
+        self.assertEqual(r.review_notes, [])
+        self.assertEqual(r.model_recommendation, "ready_to_submit")
+
+    def test_skipped_criterion_blocks_ready(self):
+        r = apply_review_rules(review([finding(c) for c in IDS[:-1]]), POLICY)
+        self.assertEqual(r.recommendation, Recommendation.GAPS_FOUND)
+        self.assertIn(f"not reviewed by the model: {IDS[-1]}", r.review_notes)
+        self.assertEqual(r.model_recommendation, "ready_to_submit")
+
+    def test_gap_criterion_blocks_ready(self):
+        fs = [finding(c) for c in IDS]
+        fs[0] = finding(IDS[0], CriterionStatus.INSUFFICIENT_DOCUMENTATION)
+        r = apply_review_rules(review(fs), POLICY)
+        self.assertEqual(r.recommendation, Recommendation.GAPS_FOUND)
+        self.assertIn(IDS[0], r.review_notes[-1])
+
+    def test_not_met_criterion_blocks_ready(self):
+        fs = [finding(c) for c in IDS]
+        fs[1] = finding(IDS[1], CriterionStatus.NOT_MET)
+        r = apply_review_rules(review(fs), POLICY)
+        self.assertEqual(r.recommendation, Recommendation.GAPS_FOUND)
+
+    def test_met_with_only_unverified_evidence_blocks_ready(self):
+        fs = [finding(c) for c in IDS]
+        fs[2] = finding(IDS[2], verified=False)
+        r = apply_review_rules(review(fs), POLICY)
+        self.assertEqual(r.recommendation, Recommendation.GAPS_FOUND)
+        self.assertTrue(any("no evidence verified" in n and IDS[2] in n
+                            for n in r.review_notes))
+
+    def test_met_with_no_evidence_blocks_ready(self):
+        fs = [finding(c) for c in IDS]
+        fs[3] = finding(IDS[3], evidence=False)
+        r = apply_review_rules(review(fs), POLICY)
+        self.assertEqual(r.recommendation, Recommendation.GAPS_FOUND)
+
+    def test_one_verified_quote_is_enough(self):
+        fs = [finding(c) for c in IDS]
+        fs[0].evidence.append(EvidenceQuote(quote="q2", source="chart", verified=False))
+        r = apply_review_rules(review(fs), POLICY)
+        self.assertEqual(r.recommendation, Recommendation.READY_TO_SUBMIT)
+
+    def test_unknown_criterion_is_noted(self):
+        r = apply_review_rules(review([finding(c) for c in IDS] + [finding("XYZ-9")]), POLICY)
+        self.assertEqual(r.recommendation, Recommendation.READY_TO_SUBMIT)
+        self.assertTrue(any("XYZ-9" in n for n in r.review_notes))
+
+
+class TestNeverMovesTowardSubmission(unittest.TestCase):
+    def test_gaps_and_unlikely_are_left_alone(self):
+        for rec in (Recommendation.GAPS_FOUND, Recommendation.UNLIKELY_TO_QUALIFY):
+            with self.subTest(rec=rec):
+                r = apply_review_rules(review([finding(c) for c in IDS], rec), POLICY)
+                self.assertEqual(r.recommendation, rec)
+
+    def test_round_trips_through_json(self):
+        r = apply_review_rules(review([finding(c) for c in IDS[:-1]]), POLICY)
+        back = ReviewResult.from_dict(json.loads(r.to_json()))
+        self.assertEqual(back.review_notes, r.review_notes)
+        self.assertEqual(back.model_recommendation, "ready_to_submit")
+
+
+class TestRecordedReviews(unittest.TestCase):
+    def test_no_recorded_review_is_changed(self):
+        for path in sorted((ROOT / "examples" / "cases").glob("*.json")):
+            case = json.loads(path.read_text(encoding="utf-8"))
+            raw = json.loads((ROOT / "examples" / "outputs" / path.name)
+                             .read_text(encoding="utf-8"))
+            with self.subTest(case=case["case_id"]):
+                r = apply_groundedness_guard(ReviewResult.from_dict(raw), case)
+                r = apply_review_rules(r, load_policy(case["policy_id"]))
+                self.assertEqual(r.recommendation.value, raw["recommendation"])
+                self.assertFalse(any("changed in code" in n for n in r.review_notes))
+
+
+if __name__ == "__main__":
+    unittest.main()
