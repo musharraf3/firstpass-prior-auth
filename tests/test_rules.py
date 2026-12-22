@@ -79,10 +79,16 @@ class TestReadyNeedsACompleteReview(unittest.TestCase):
         r = apply_review_rules(review(fs), POLICY)
         self.assertEqual(r.recommendation, Recommendation.READY_TO_SUBMIT)
 
-    def test_unknown_criterion_is_noted(self):
+    def test_unknown_criterion_blocks_ready(self):
         r = apply_review_rules(review([finding(c) for c in IDS] + [finding("XYZ-9")]), POLICY)
-        self.assertEqual(r.recommendation, Recommendation.READY_TO_SUBMIT)
+        self.assertEqual(r.recommendation, Recommendation.GAPS_FOUND)
         self.assertTrue(any("XYZ-9" in n for n in r.review_notes))
+
+    def test_duplicate_known_criterion_blocks_ready(self):
+        fs = [finding(c) for c in IDS] + [finding(IDS[0])]
+        r = apply_review_rules(review(fs), POLICY)
+        self.assertEqual(r.recommendation, Recommendation.GAPS_FOUND)
+        self.assertTrue(any("duplicate criteria" in note for note in r.review_notes))
 
 
 class TestNeverMovesTowardSubmission(unittest.TestCase):

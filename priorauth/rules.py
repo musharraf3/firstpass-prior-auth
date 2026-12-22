@@ -12,11 +12,13 @@ recommendation toward more review, never toward submission:
     (or that cites no evidence at all)
 
 each make "ready_to_submit" become "gaps_found", with the reason recorded in
-``review_notes``. A finding for a criterion the policy does not have is noted
-too. Pure Python, runs in offline and live mode.
+``review_notes``. Unknown or duplicate criterion identifiers also require review rather than
+presenting a complete, unambiguous result. Pure Python, runs in offline and live mode.
 """
 
 from __future__ import annotations
+
+from collections import Counter
 
 from .models import CriterionStatus, Recommendation, ReviewResult
 from .policies import Policy
@@ -27,7 +29,8 @@ def apply_review_rules(result: ReviewResult, policy: Policy) -> ReviewResult:
         result.model_recommendation = result.recommendation.value
     notes: list[str] = []
 
-    reviewed = {f.criterion_id for f in result.findings}
+    counts = Counter(f.criterion_id for f in result.findings)
+    reviewed = set(counts)
     known = {c.id for c in policy.criteria}
     skipped = [c.id for c in policy.criteria if c.id not in reviewed]
     if skipped:
@@ -35,6 +38,10 @@ def apply_review_rules(result: ReviewResult, policy: Policy) -> ReviewResult:
     unknown = sorted(reviewed - known)
     if unknown:
         notes.append(f"finding for a criterion this policy does not have: {', '.join(unknown)}")
+
+    duplicates = sorted(cid for cid, count in counts.items() if count > 1)
+    if duplicates:
+        notes.append(f"duplicate criteria require reconciliation: {', '.join(duplicates)}")
 
     open_items = [f.criterion_id for f in result.findings
                   if f.criterion_id in known and f.status != CriterionStatus.MET]
@@ -45,13 +52,17 @@ def apply_review_rules(result: ReviewResult, policy: Policy) -> ReviewResult:
         notes.append("marked met with no evidence verified in the record: "
                      + ", ".join(unbacked))
 
-    blockers = skipped or open_items or unbacked
+    blockers = skipped or open_items or unbacked or unknown or duplicates
     if result.recommendation == Recommendation.READY_TO_SUBMIT and blockers:
         reasons = []
         if skipped:
             reasons.append("criteria not reviewed")
         if open_items:
             reasons.append(f"criteria not met or insufficient: {', '.join(open_items)}")
+        if unknown:
+            reasons.append("unknown criteria")
+        if duplicates:
+            reasons.append("duplicate criteria")
         if unbacked:
             reasons.append("met criteria without verified evidence")
         result.recommendation = Recommendation.GAPS_FOUND

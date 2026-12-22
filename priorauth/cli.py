@@ -23,7 +23,7 @@ STATUS_ICON = {
     CriterionStatus.INSUFFICIENT_DOCUMENTATION: "  [GAP]  ",
 }
 REC_BANNER = {
-    Recommendation.READY_TO_SUBMIT: ">> READY TO SUBMIT — documentation supports every criterion.",
+    Recommendation.READY_TO_SUBMIT: ">> READY FOR CLINICIAN REVIEW — no code-detected documentation gaps.",
     Recommendation.GAPS_FOUND: ">> GAPS FOUND — fix the items below before submitting.",
     Recommendation.UNLIKELY_TO_QUALIFY: ">> UNLIKELY TO QUALIFY — criteria not met per current records. Clinician review advised.",
 }
