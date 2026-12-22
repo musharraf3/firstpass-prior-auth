@@ -71,10 +71,16 @@ class TestGuard(unittest.TestCase):
         r = guard(("order", "2 L/min continuous"), ("test_results", "PaO2 54 mmHg"))
         self.assertEqual([e.verified for e in r.findings[0].evidence], [True, True])
 
-    def test_unknown_source_label_uses_the_whole_file(self):
-        self.assertEqual(source_text(CASE, "encounter"), case_text(CASE))
+    def test_unknown_source_label_requires_review(self):
+        self.assertEqual(source_text(CASE, "encounter"), "")
         r = guard(("encounter", "PaO2 54 mmHg"))
-        self.assertTrue(r.findings[0].evidence[0].verified)
+        self.assertFalse(r.findings[0].evidence[0].verified)
+        self.assertIn("unknown evidence source", r.groundedness.unverified_quotes[0])
+
+    def test_named_but_absent_source_requires_review(self):
+        self.assertEqual(source_text({"clinical_note": "home oxygen concentrator"}, "order"), "")
+        r = guard(("order", "Patient reports dyspnea on exertion"))
+        self.assertFalse(r.findings[0].evidence[0].verified)
 
     def test_report_counts(self):
         r = guard(("clinical_note", "Patient reports dyspnea on exertion"),

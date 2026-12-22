@@ -43,11 +43,10 @@ def case_text(case: dict) -> str:
 def source_text(case: dict, source: str) -> str:
     """The part of the case file a quote says it came from. A quote that names
     a part we know is checked against that part only, so "evidence (order,
-    verified)" really means the order says it. An unrecognized source label
-    falls back to the whole case file."""
+    verified)" really means the order says it. An unrecognized or missing source label cannot establish provenance."""
     if source in FIELDS and source in case:
         return field_text(case, source)
-    return case_text(case)
+    return ""
 
 
 def verify_quote(quote: str, haystack: str) -> bool:
@@ -68,7 +67,11 @@ def apply_groundedness_guard(result: ReviewResult, case: dict) -> ReviewResult:
                 verified += 1
                 continue
             reason = check.reason
-            if ev.source in FIELDS and check_quote(ev.quote, whole).ok:
+            if ev.source not in FIELDS:
+                reason = "unknown evidence source; choose a named record section"
+            elif ev.source not in case or case[ev.source] is None:
+                reason = f"named source {ev.source} is missing"
+            elif check_quote(ev.quote, whole).ok:
                 reason = f"not in the {ev.source}; it is elsewhere in the case file"
             unverified.append(f"[{finding.criterion_id}] ({reason}) “{ev.quote}”")
     result.groundedness = GroundednessReport(
