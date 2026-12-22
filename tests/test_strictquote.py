@@ -298,3 +298,48 @@ class NumericFormatRegressionTests(TestCase):
         ]:
             with self.subTest(quote=quote, source=src):
                 self.assertTrue(check_quote(quote, src).ok, quote)
+
+    def test_clinical_negation_phrases_block_the_quote(self):
+        # Quoting the finding out of a negative result says the opposite.
+        for quote, src in [
+            ("obstructive sleep apnea", "Polysomnography was negative for obstructive sleep apnea."),
+            ("obstructive sleep apnea", "Sleep study ordered to rule out obstructive sleep apnea."),
+            ("daytime sleepiness", "Patient is free of daytime sleepiness."),
+            ("resting hypoxemia", "Absence of resting hypoxemia on room air."),
+            ("obstructive sleep apnea", "Obstructive sleep apnea was ruled out."),
+            ("resting hypoxemia", "Resting hypoxemia has resolved."),
+            ("resting hypoxemia", "Resting hypoxemia was not present on repeat testing."),
+            ("excessive daytime sleepiness", "Epworth 6, excessive daytime sleepiness unlikely."),
+            ("obstructive sleep apnea", "Obstructive sleep apnea not confirmed."),
+            ("pulmonary hypertension", "Pulmonary hypertension denied."),
+        ]:
+            with self.subTest(quote=quote, source=src):
+                c = check_quote(quote, src)
+                self.assertFalse(c.ok, quote)
+                self.assertEqual(c.reason, "cuts_off_negation")
+
+    def test_uncertain_or_other_persons_finding_is_a_qualifier(self):
+        for quote, src in [
+            ("obstructive sleep apnea", "Evaluate for possible obstructive sleep apnea."),
+            ("heart failure", "Family history of heart failure."),
+            ("pulmonary hypertension", "Denies chest pain. Pulmonary hypertension suspected."),
+        ]:
+            with self.subTest(quote=quote, source=src):
+                c = check_quote(quote, src)
+                self.assertFalse(c.ok, quote)
+                self.assertEqual(c.reason, "cuts_off_qualifier")
+
+    def test_ordinary_clinical_quotes_still_verify(self):
+        for quote, src in [
+            ("history of stroke", "Patient has a history of stroke in 2021."),
+            ("SpO2 88% at rest", "SpO2 88% at rest, no oxygen prescribed yet."),
+            ("AHI of 22 events per hour", "Home sleep test: AHI of 22 events per hour."),
+            ("obstructive sleep apnea", "Diagnosis: obstructive sleep apnea, moderate."),
+            ("obstructive sleep apnea", "Not a smoker; obstructive sleep apnea confirmed on PSG."),
+        ]:
+            with self.subTest(quote=quote, source=src):
+                self.assertTrue(check_quote(quote, src).ok, quote)
+
+    def test_a_contrast_word_ends_a_clinical_cue(self):
+        src = "Ruled out heart failure, but obstructive sleep apnea confirmed on PSG."
+        self.assertTrue(check_quote("obstructive sleep apnea confirmed on PSG", src).ok)

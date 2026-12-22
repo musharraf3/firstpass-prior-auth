@@ -40,6 +40,15 @@ semicolon, a line break before a list item, or a blank line. A colon does not
 end it, so "Not covered: dental implants" blocks "dental implants". This marks
 some ambiguous quotes unverified on purpose; a reviewer can still read them.
 
+Clinical notes also negate and hedge with phrases. Before the quote,
+"negative for", "free of", "absence of", "ruled out" and "rule out" block it
+as a negation; "possible", "suspected", "evaluate for" and "family history
+of" block it as a qualifier ("cuts_off_qualifier"). Right after it, within
+three tokens of the same clause, "ruled out", "unlikely", "resolved",
+"excluded", "negative", "denied", "absent" and an immediate "not" or "was not" block it as a negation, and
+"suspected" or "possible" as a qualifier. "History of" is not a cue: a
+history of stroke is itself qualifying evidence in the bundled CPAP policy.
+
 The reason returned says which of these happened, for the reviewer.
 """
 
@@ -63,6 +72,30 @@ NEGATIONS = frozenset(
         "haven", "didn", "shouldn", "wouldn", "couldn",
     }
 )
+
+# Clinical notes negate and hedge with phrases, not only with "not" and "no".
+# These follow the NegEx convention (Chapman et al., 2001) in spirit, with a
+# short hand-picked list rather than the full trigger set. Each is a tuple of
+# tokens.
+#
+# Before the quote, in the same clause: "negative for obstructive sleep
+# apnea" must not verify "obstructive sleep apnea".
+PRE_NEGATION_PHRASES = (
+    ("negative", "for"), ("free", "of"), ("absence", "of"), ("ruled", "out"),
+    ("rule", "out"), ("r", "o"), ("no", "evidence"),
+)
+# Before the quote: the finding is uncertain or belongs to someone else, so
+# the quote cannot stand as the patient's documented condition.
+PRE_QUALIFIER_PHRASES = (
+    ("possible",), ("suspected",), ("suspect",), ("probable",), ("questionable",),
+    ("evaluate", "for"), ("evaluation", "for"), ("concern", "for"),
+    ("family", "history", "of"),
+)
+# Right after the quote, in the same clause and within a few tokens:
+# "obstructive sleep apnea was ruled out", "resting hypoxemia has resolved".
+POST_NEGATION_TOKENS = frozenset({"ruled", "unlikely", "resolved", "excluded", "negative", "denied", "absent"})
+POST_QUALIFIER_TOKENS = frozenset({"suspected", "questionable", "possible"})
+POST_WINDOW = 3
 
 # A contrast word between a negation and the quote ends the negation's reach:
 # "Not covered in network, but covered out of network" lets "covered out of
@@ -160,6 +193,7 @@ class QuoteCheck:
     ok: bool
     reason: str  # exact | spelling_variant | empty | too_short | changes_number
     #              | changes_operator | changes_negation | cuts_off_negation
+    #              | cuts_off_qualifier
     #              | crosses_sentence | changes_wording | not_found
 
 
@@ -299,6 +333,51 @@ def _negated(start: int, src: Tokens) -> bool:
     return False
 
 
+def _phrase_before(start: int, src: Tokens, phrases) -> bool:
+    """Does one of ``phrases`` end earlier in the clause, with no contrast
+    word between it and the quote?"""
+    j = start - 1
+    while j >= 0 and src.clause[j] == src.clause[start]:
+        if src.toks[j] in CONTRASTS:
+            return False
+        for ph in phrases:
+            k = len(ph)
+            if j - k + 1 >= 0 and tuple(src.toks[j - k + 1 : j + 1]) == ph and all(
+                src.clause[x] == src.clause[start] for x in range(j - k + 1, j + 1)
+            ):
+                return True
+        j -= 1
+    return False
+
+
+def _after(end: int, src: Tokens, tokens: frozenset[str], negations: bool = False) -> bool:
+    """Is one of ``tokens`` among the next few tokens of the same clause?
+
+    With ``negations``, a negation word counts too, but only straight after
+    a verb such as "was" or "is" ("resting hypoxemia was not present"), so
+    an unrelated "no" later in a list does not block the quote.
+    """
+    if end >= len(src.toks) or end == 0 or src.clause[end] != src.clause[end - 1]:
+        return False
+    nxt = [
+        src.toks[x]
+        for x in range(end, min(end + POST_WINDOW, len(src.toks)))
+        if src.clause[x] == src.clause[end - 1]
+    ]
+    # A following contrast starts a different claim; do not borrow its cue.
+    nxt = nxt[:next((i for i, token in enumerate(nxt) if token in CONTRASTS), len(nxt))]
+    if any(t in tokens for t in nxt):
+        return True
+    if negations and nxt and nxt[0] == "not":
+        return True
+    if negations and len(nxt) >= 2 and nxt[0] in _COPULAS and nxt[1] in NEGATIONS:
+        return True
+    return False
+
+
+_COPULAS = frozenset({"is", "was", "were", "are", "has", "have", "had", "been"})
+
+
 def _same_breaks(i: int, quote: Tokens, src: Tokens) -> bool:
     """Does the quote break sentences exactly where this source passage does?"""
     for k in range(1, len(quote.toks)):
@@ -334,8 +413,16 @@ def check_quote(quote: str, source: str) -> QuoteCheck:
                     continue
             if not _same_breaks(i, q, src):
                 failures.append("crosses_sentence")
-            elif _negated(i, src):
+            elif (
+                _negated(i, src)
+                or _phrase_before(i, src, PRE_NEGATION_PHRASES)
+                or _after(i + n, src, POST_NEGATION_TOKENS, negations=True)
+            ):
                 failures.append("cuts_off_negation")
+            elif _phrase_before(i, src, PRE_QUALIFIER_PHRASES) or _after(
+                i + n, src, POST_QUALIFIER_TOKENS
+            ):
+                failures.append("cuts_off_qualifier")
             elif (
                 i > 0 and src.clause[i - 1] == src.clause[i]
                 and _is_number(qt[0]) and _is_operator(ht[i - 1])
@@ -349,7 +436,10 @@ def check_quote(quote: str, source: str) -> QuoteCheck:
         if failures:
             break
     if failures:
-        reason = "cuts_off_negation" if "cuts_off_negation" in failures else failures[0]
+        reason = next(
+            (r for r in ("cuts_off_negation", "cuts_off_qualifier") if r in failures),
+            failures[0],
+        )
         return QuoteCheck(False, reason)
 
     return QuoteCheck(False, _diagnose(qt, ht))
