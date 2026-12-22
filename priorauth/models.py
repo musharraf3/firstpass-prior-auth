@@ -80,6 +80,10 @@ class ReviewResult:
     missing_documentation: list[str] = field(default_factory=list)
     draft_letter: Optional[str] = None
     groundedness: Optional[GroundednessReport] = None
+    # Set by rules.apply_review_rules: the model's own recommendation before
+    # any change in code, and the reasons for any change.
+    model_recommendation: Optional[str] = None
+    review_notes: list[str] = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> "ReviewResult":
@@ -95,6 +99,8 @@ class ReviewResult:
             missing_documentation=list(d.get("missing_documentation", [])),
             draft_letter=d.get("draft_letter"),
             groundedness=GroundednessReport(**g) if g else None,
+            model_recommendation=d.get("model_recommendation"),
+            review_notes=list(d.get("review_notes", [])),
         )
 
     def to_json(self, indent: int = 2) -> str:

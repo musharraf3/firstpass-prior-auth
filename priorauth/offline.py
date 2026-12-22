@@ -2,8 +2,9 @@
 
 Loads review outputs that were pre-generated with Claude Fable 5 and bundled
 in examples/outputs/, so the full experience works with no API key and no
-cost. The groundedness guard still runs live in Python — it re-verifies every
-evidence quote against the case file on your machine, every time.
+cost. The groundedness guard and the code checks on the recommendation still
+run live in Python — every evidence quote is re-verified against the case file
+on your machine, every time.
 """
 
 from __future__ import annotations
@@ -15,6 +16,8 @@ from .safe_paths import scoped_file
 
 from .grounding import apply_groundedness_guard
 from .models import ReviewResult
+from .policies import load_policy
+from .rules import apply_review_rules
 
 OUTPUT_DIR = Path(__file__).resolve().parent.parent / "examples" / "outputs"
 
@@ -28,4 +31,5 @@ def run_offline_review(case: dict) -> ReviewResult:
         )
     result = ReviewResult.from_dict(json.loads(path.read_text(encoding="utf-8")))
     result.mode = "offline-cache"
-    return apply_groundedness_guard(result, case)
+    result = apply_groundedness_guard(result, case)
+    return apply_review_rules(result, load_policy(case["policy_id"]))
