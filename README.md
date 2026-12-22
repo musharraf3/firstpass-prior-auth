@@ -21,7 +21,7 @@ Starting January 2026, [CMS-0057-F](https://www.cms.gov/newsroom/fact-sheets/cms
 Give FirstPass a case file (chart + clinical note + order) and a coverage policy. It:
 
 1. **Reviews every coverage criterion** — met / not met / insufficient documentation — with verbatim evidence quotes from the record
-2. **Runs a groundedness guard**: every quote is re-verified *in code* against the source file; anything the model can't back up verbatim is flagged for human review, not silently trusted
+2. **Runs a groundedness guard**: every quote is re-verified *in code* against the part of the case file it names (note, chart, order or test results), with symbols such as ≤ and ° kept as written; anything the model can't back up verbatim is flagged for human review, not silently trusted
 3. **Lists the exact missing documents** that would otherwise become a denial
 4. **Drafts the medical-necessity letter** for the clinician to review, edit, and sign
 

@@ -9,6 +9,8 @@ Scores model review outputs against human-authored gold labels:
 Usage:
   python evals/run_evals.py            # score bundled offline outputs (no API key needed)
   python evals/run_evals.py --live     # regenerate outputs with the API first, then score
+  python evals/run_evals.py --check    # fail if the bundled outputs no longer reproduce
+                                       # evals/results.md (CI runs this)
 
 Writes evals/results.md and prints a summary. Exit code 1 if any case fails to load.
 """
@@ -51,6 +53,9 @@ def load_result(case: dict, live: bool) -> ReviewResult:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--live", action="store_true", help="Regenerate outputs via API")
+    parser.add_argument("--check", action="store_true",
+                        help="Do not write results.md; exit 1 if it would change "
+                             "(the Generated date aside)")
     args = parser.parse_args()
 
     rows, rec_correct = [], 0
@@ -149,7 +154,23 @@ list alone) or was over-conservative (marking scheduled patient education as
 insufficient). Both error types are visible, quoted, and cheap for a human
 reviewer to catch — which is the design goal: draft fast, verify everything.
 """
-    (ROOT / "evals" / "results.md").write_text(md, encoding="utf-8")
+    results_path = ROOT / "evals" / "results.md"
+    if args.check:
+        def body(text: str) -> list[str]:
+            return [ln for ln in text.splitlines() if not ln.startswith("Generated ")]
+        old_lines, new_lines = body(results_path.read_text(encoding="utf-8")), body(md)
+        if old_lines != new_lines:
+            print("The bundled outputs no longer reproduce evals/results.md:", file=sys.stderr)
+            for ln in new_lines:
+                if ln not in old_lines:
+                    print(f"  + {ln}", file=sys.stderr)
+            for ln in old_lines:
+                if ln not in new_lines:
+                    print(f"  - {ln}", file=sys.stderr)
+            return 1
+        print("OK: the bundled outputs reproduce evals/results.md")
+        return 0
+    results_path.write_text(md, encoding="utf-8")
     print(
         f"\nTOTAL: criteria {crit_correct}/{crit_total} ({crit_acc:.1%}) | "
         f"recommendations {rec_correct}/{n_cases} | "
