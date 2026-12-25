@@ -120,3 +120,49 @@ class TestRecordedReviews(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def oxygen_case(tests, signed="2026-06-18"):
+    return {"policy_id": "home-oxygen", "test_results": tests,
+            "order": {"signed_date": signed}}
+
+
+class TestTimeLimitedCriterion(unittest.TestCase):
+    def all_met(self, case):
+        return apply_review_rules(review([finding(c) for c in IDS]), POLICY, case)
+
+    def test_policy_sets_a_thirty_day_window_on_the_test(self):
+        self.assertEqual(POLICY.criterion("TEST-1").max_age_days, 30)
+
+    def test_recent_tests_stay_ready(self):
+        r = self.all_met(oxygen_case({"spo2": "86% on 2026-05-19", "abg": "52 mmHg on 06/18/2026"}))
+        self.assertEqual(r.recommendation, Recommendation.READY_TO_SUBMIT)
+
+    def test_test_thirty_one_days_old_is_a_gap(self):
+        r = self.all_met(oxygen_case({"spo2": "86% on 2026-05-18"}))
+        self.assertEqual(r.recommendation, Recommendation.GAPS_FOUND)
+        self.assertTrue(any("31 days before the order" in n for n in r.review_notes))
+
+    def test_test_after_the_order_is_a_gap(self):
+        r = self.all_met(oxygen_case({"abg": "52 mmHg on 2026-06-19"}))
+        self.assertEqual(r.recommendation, Recommendation.GAPS_FOUND)
+        self.assertTrue(any("after the order" in n for n in r.review_notes))
+
+    def test_undated_tests_or_order_are_gaps(self):
+        for case in (oxygen_case({"spo2": "86%"}), oxygen_case({"spo2": "86% on 2026-06-18"}, "")):
+            self.assertEqual(self.all_met(case).recommendation, Recommendation.GAPS_FOUND)
+
+    def test_impossible_dates_are_ignored_not_crashes(self):
+        r = self.all_met(oxygen_case({"spo2": "86% on 2026-02-30", "abg": "52 mmHg on 2026-06-10"}))
+        self.assertEqual(r.recommendation, Recommendation.READY_TO_SUBMIT)
+
+    def test_window_only_applies_to_met_findings(self):
+        fs = [finding(c) for c in IDS if c != "TEST-1"]
+        fs.append(finding("TEST-1", status=CriterionStatus.NOT_MET))
+        r = apply_review_rules(review(fs, Recommendation.GAPS_FOUND), POLICY,
+                               oxygen_case({"spo2": "86% on 2025-01-01"}))
+        self.assertFalse(any("test window" in n for n in r.review_notes))
+
+    def test_without_a_case_the_rule_is_skipped(self):
+        r = apply_review_rules(review([finding(c) for c in IDS]), POLICY)
+        self.assertEqual(r.recommendation, Recommendation.READY_TO_SUBMIT)

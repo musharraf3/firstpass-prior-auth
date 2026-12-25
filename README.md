@@ -22,7 +22,7 @@ Give FirstPass a case file (chart + clinical note + order) and a coverage policy
 
 1. **Reviews every coverage criterion** — met / not met / insufficient documentation — with verbatim evidence quotes from the record
 2. **Runs a groundedness guard**: every quote is re-verified *in code* against its named record section (note, chart, order or test results); unknown or missing sections require review; symbols such as ≤ and ° are kept as written; anything the model can't back up verbatim is flagged for human review, not silently trusted
-3. **Checks the recommendation in code**: "ready to submit" never stands if a criterion was skipped, duplicated, unknown, marked not met or insufficient, or marked met without a quote the guard could verify; it becomes "gaps found" and the CLI shows why; a clean check still means clinician review, not clinical readiness (`priorauth/rules.py`)
+3. **Checks the recommendation in code**: "ready to submit" never stands if a criterion was skipped, duplicated, unknown, marked not met or insufficient, marked met without a quote the guard could verify, or marked met when the policy sets a time window (home oxygen: qualifying test within 30 days before the order) and a dated test result falls outside it, is dated after the order, or carries no date; it becomes "gaps found" and the CLI shows why; a clean check still means clinician review, not clinical readiness (`priorauth/rules.py`)
 4. **Lists the exact missing documents** that would otherwise become a denial
 5. **Drafts the medical-necessity letter** for the clinician to review, edit, and sign
 
@@ -163,7 +163,7 @@ evals/              # gold labels + eval harness + results
 - FHIR R4 input (DocumentReference/Bundle) to align with CMS-0057-F Prior Authorization APIs
 - Policy ingestion: parse criteria directly from public NCD/LCD text
 - A second reviewer pass that critiques borderline findings before the human sees them
-- Larger eval set with adversarial cases (contradictory notes, stale test dates)
+- Larger eval set with adversarial cases (contradictory notes). Stale test dates now have their own eval: [`evals/date_results.md`](evals/date_results.md) edits only the dates in a clean case, and the date rule catches all 5 stale or undated variants that the quote guard alone passed as ready to submit
 
 ## Responsible use
 

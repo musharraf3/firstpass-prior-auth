@@ -121,4 +121,4 @@ def run_live_review(case: dict, policy: Policy) -> ReviewResult:
         result.draft_letter = letter_msg.content[0].text.strip()
 
     result = apply_groundedness_guard(result, case)
-    return apply_review_rules(result, policy)
+    return apply_review_rules(result, policy, case)

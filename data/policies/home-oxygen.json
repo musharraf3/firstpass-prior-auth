@@ -11,7 +11,8 @@
     {
       "id": "TEST-1",
       "requirement": "Qualifying test performed in a chronic stable state",
-      "details": "Measurement taken near the time of the order and not during an acute exacerbation or acute illness."
+      "details": "Measurement taken within 30 days before the order and not during an acute exacerbation or acute illness.",
+      "max_age_days": 30
     },
     {
       "id": "DX-1",

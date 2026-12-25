@@ -49,7 +49,7 @@ def load_result(case: dict, live: bool) -> ReviewResult:
         json.loads((scoped_file(OUTPUTS, f"{case['case_id']}.json")).read_text(encoding="utf-8"))
     )
     result = apply_groundedness_guard(result, case)
-    return apply_review_rules(result, load_policy(case['policy_id']))
+    return apply_review_rules(result, load_policy(case['policy_id']), case)
 
 
 def main() -> int:

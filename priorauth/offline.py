@@ -32,4 +32,4 @@ def run_offline_review(case: dict) -> ReviewResult:
     result = ReviewResult.from_dict(json.loads(path.read_text(encoding="utf-8")))
     result.mode = "offline-cache"
     result = apply_groundedness_guard(result, case)
-    return apply_review_rules(result, load_policy(case["policy_id"]))
+    return apply_review_rules(result, load_policy(case["policy_id"]), case)

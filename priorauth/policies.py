@@ -21,6 +21,9 @@ class Criterion:
     id: str
     requirement: str
     details: str = ""
+    # When set, a "met" finding also needs every dated test result in the case
+    # to fall within this many days before the signed order (checked in code).
+    max_age_days: int | None = None
 
 
 @dataclass
