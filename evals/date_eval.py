@@ -55,6 +55,15 @@ VARIANTS = [
     ("ABG dated a week after the order",
      {"spo2_room_air_rest": "86% on 2026-06-18", "abg_pao2": "52 mmHg on 2026-06-25"},
      "gaps_found"),
+    ("unrelated recent lab with undated qualifying tests",
+     {"spo2_room_air_rest": "86%", "abg_pao2": "52 mmHg", "hematocrit": "44% on 2026-06-18"},
+     "gaps_found"),
+    ("impossible date on one qualifying test, valid date on the other",
+     {"spo2_room_air_rest": "86% on 2026-02-30", "abg_pao2": "52 mmHg on 2026-06-18"},
+     "gaps_found"),
+    ("two incompatible dates on one qualifying test",
+     {"spo2_room_air_rest": "86% on 2026-06-18 or 2026-06-17"},
+     "gaps_found"),
     ("no dates on either test",
      {"spo2_room_air_rest": "86%", "abg_pao2": "52 mmHg"},
      "gaps_found"),
@@ -64,8 +73,12 @@ VARIANTS = [
 def recommend(case: dict, with_dates: bool) -> tuple[str, list[str]]:
     result = ReviewResult.from_dict(copy.deepcopy(RECORDED))
     result = apply_groundedness_guard(result, case)
-    result = apply_review_rules(result, load_policy(case["policy_id"]),
-                                case if with_dates else None)
+    policy = load_policy(case["policy_id"])
+    if not with_dates:
+        # Explicit counterfactual for the evaluator only: disable the date criterion.
+        for criterion in policy.criteria:
+            criterion.max_age_days = None
+    result = apply_review_rules(result, policy, case)
     return result.recommendation.value, result.review_notes
 
 
@@ -73,7 +86,7 @@ def render() -> tuple[str, int]:
     rows, caught, caught_before, should, wrong = [], 0, 0, 0, 0
     for label, tests, expected in VARIANTS:
         case = copy.deepcopy(BASE_CASE)
-        case["test_results"] = {**tests, "hematocrit": "44%"}
+        case["test_results"] = {"hematocrit": "44%", **tests}
         before, _ = recommend(case, with_dates=False)
         after, notes = recommend(case, with_dates=True)
         if expected == "gaps_found":

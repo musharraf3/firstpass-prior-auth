@@ -21,9 +21,10 @@ class Criterion:
     id: str
     requirement: str
     details: str = ""
-    # When set, a "met" finding also needs every dated test result in the case
-    # to fall within this many days before the signed order (checked in code).
+    # When set, a "met" finding needs a dated, named qualifying measurement
+    # within this many days before the signed order (checked in code).
     max_age_days: int | None = None
+    qualifying_test_keys: list[str] = field(default_factory=list)
 
 
 @dataclass

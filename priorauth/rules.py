@@ -12,8 +12,8 @@ recommendation toward more review, never toward submission:
     (or that cites no evidence at all)
 
   * a time-limited criterion (``max_age_days`` in the policy) marked met when
-    a dated test result in the case falls outside that window before the
-    signed order, is dated after the order, or no test result carries a date
+    a named qualifying measurement falls outside that window before the
+    signed order, is dated after the order, or lacks an unambiguous date
 
 each make "ready_to_submit" become "gaps_found", with the reason recorded in
 ``review_notes``. Unknown or duplicate criterion identifiers also require review rather than
@@ -34,46 +34,56 @@ _ISO = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 _US = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b")
 
 
-def _dates_in(text: str) -> list[date]:
-    found = []
+def _dates_in(text: str) -> tuple[set[date], bool]:
+    found = set()
+    invalid = False
     for y, m, d in _ISO.findall(text):
         try:
-            found.append(date(int(y), int(m), int(d)))
+            found.add(date(int(y), int(m), int(d)))
         except ValueError:
-            pass
+            invalid = True
     for m, d, y in _US.findall(text):
         try:
-            found.append(date(int(y), int(m), int(d)))
+            found.add(date(int(y), int(m), int(d)))
         except ValueError:
-            pass
-    return found
+            invalid = True
+    return found, invalid
 
 
-def date_window_problems(case: dict, max_age_days: int) -> list[str]:
-    """Why the case's dated test results do not fit a window before the order.
-
-    Every dated value in ``test_results`` must be on or before the order's
-    signed date and no more than ``max_age_days`` before it. Returns an empty
-    list when they all fit.
-    """
-    signed = _dates_in(str((case.get("order") or {}).get("signed_date", "")))
-    if not signed:
-        return ["the order has no signed date, so the test window cannot be checked"]
-    order_day = signed[0]
-    problems, dated = [], 0
-    for name, value in sorted((case.get("test_results") or {}).items()):
-        for day in _dates_in(str(value)):
-            dated += 1
-            age = (order_day - day).days
-            if age < 0:
-                problems.append(f"{name} is dated {day.isoformat()}, after the order")
-            elif age > max_age_days:
-                problems.append(
-                    f"{name} is dated {day.isoformat()}, {age} days before the order "
-                    f"(limit {max_age_days})"
-                )
-    if not dated:
-        problems.append("no test result in the record carries a date")
+def date_window_problems(
+    case: dict | None, max_age_days: int, qualifying_keys: list[str]
+) -> list[str]:
+    """Conservative synthetic-policy check; unrelated lab dates cannot qualify."""
+    if not isinstance(case, dict):
+        return ["case data is missing, so the test window cannot be checked"]
+    order = case.get("order")
+    tests = case.get("test_results")
+    if not isinstance(order, dict) or not isinstance(tests, dict):
+        return ["order or test results are missing or malformed"]
+    signed, invalid = _dates_in(str(order.get("signed_date", "")))
+    if invalid or len(signed) != 1:
+        return ["the order has no unambiguous signed date, so the test window cannot be checked"]
+    order_day = next(iter(signed))
+    if not qualifying_keys:
+        return ["no qualifying test fields are configured for the illustrative policy"]
+    problems = []
+    present = [key for key in sorted(set(qualifying_keys)) if key in tests]
+    if not present:
+        return ["no named qualifying test result is present"]
+    for name in present:
+        days, invalid = _dates_in(str(tests[name]))
+        if invalid or len(days) != 1:
+            problems.append(f"{name} has no unambiguous valid test date")
+            continue
+        day = next(iter(days))
+        age = (order_day - day).days
+        if age < 0:
+            problems.append(f"{name} is dated {day.isoformat()}, after the order")
+        elif age > max_age_days:
+            problems.append(
+                f"{name} is dated {day.isoformat()}, {age} days before the order "
+                f"(limit {max_age_days})"
+            )
     return problems
 
 
@@ -108,17 +118,16 @@ def apply_review_rules(
                      + ", ".join(unbacked))
 
     stale: list[str] = []
-    if case is not None:
-        for f in result.findings:
-            criterion = policy.criterion(f.criterion_id)
-            if (criterion is None or criterion.max_age_days is None
-                    or f.status != CriterionStatus.MET):
-                continue
-            problems = date_window_problems(case, criterion.max_age_days)
-            if problems:
-                stale.append(f.criterion_id)
-                notes.append(f"{f.criterion_id} marked met but the test window fails: "
-                             + "; ".join(problems))
+    for f in result.findings:
+        criterion = policy.criterion(f.criterion_id)
+        if (criterion is None or criterion.max_age_days is None
+                or f.status != CriterionStatus.MET):
+            continue
+        problems = date_window_problems(case, criterion.max_age_days, criterion.qualifying_test_keys)
+        if problems:
+            stale.append(f.criterion_id)
+            notes.append(f"{f.criterion_id} marked met but the test window fails: "
+                         + "; ".join(problems))
 
     blockers = skipped or open_items or unbacked or unknown or duplicates or stale
     if result.recommendation == Recommendation.READY_TO_SUBMIT and blockers:

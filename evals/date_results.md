@@ -5,8 +5,8 @@ Only the dates in `test_results` change; the recorded model output marks every
 criterion met with verified quotes in every row, so the quote guard alone
 cannot catch a stale test.
 
-Stale or undated variants caught with the date rule: **5/5**
-(without it: 0/5). Variants with the wrong final recommendation: 0.
+Stale or undated variants caught with the date rule: **8/8**
+(without it: 0/8). Variants with the wrong final recommendation: 0.
 
 | test results | without the date rule | with it | why |
 |---|---|---|---|
@@ -17,4 +17,7 @@ Stale or undated variants caught with the date rule: **5/5**
 | fresh SpO2, ABG from a year earlier | ready_to_submit | gaps_found | abg_pao2 is dated 2025-06-18, 365 days before the order (limit 30) |
 | note says 'today', results dated in January | ready_to_submit | gaps_found | abg_pao2 is dated 2026-01-10, 159 days before the order (limit 30); spo2_room_air_rest is dated 2026-01-10, 159 days before the order (limit 30) |
 | ABG dated a week after the order | ready_to_submit | gaps_found | abg_pao2 is dated 2026-06-25, after the order |
-| no dates on either test | ready_to_submit | gaps_found | no test result in the record carries a date |
+| unrelated recent lab with undated qualifying tests | ready_to_submit | gaps_found | abg_pao2 has no unambiguous valid test date; spo2_room_air_rest has no unambiguous valid test date |
+| impossible date on one qualifying test, valid date on the other | ready_to_submit | gaps_found | spo2_room_air_rest has no unambiguous valid test date |
+| two incompatible dates on one qualifying test | ready_to_submit | gaps_found | spo2_room_air_rest has no unambiguous valid test date |
+| no dates on either test | ready_to_submit | gaps_found | abg_pao2 has no unambiguous valid test date; spo2_room_air_rest has no unambiguous valid test date |
