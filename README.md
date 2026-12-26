@@ -48,7 +48,7 @@ Offline mode replays bundled outputs pre-generated with Claude Fable 5, and the 
           evidence (clinical_note, verified): "Nurse noted low oxygen saturation at check-in"
           needs: Room-air resting SpO2 or ABG PaO2 value, with date and conditions
 
-  [MET]   DX-1: Documented diagnosis of a chronic lung disease
+  [MET]   DX-1: Documented diagnosis of a chronic lung disease or hypoxemia-related condition
           evidence (clinical_note, verified): "79M with COPD presents for follow-up"
           evidence (clinical_note, !! COULD NOT VERIFY QUOTE IN SOURCE !!):
               "chronic obstructive pulmonary disease confirmed on spirometry"
@@ -56,7 +56,7 @@ Offline mode replays bundled outputs pre-generated with Claude Fable 5, and the 
 >> GAPS FOUND — fix the items below before submitting.
 
 Groundedness guard: 4/5 evidence quotes verified against the source record.
-  ! flagged for human review: [DX-1] "chronic obstructive pulmonary disease confirmed on spirometry"
+  ! flagged for human review: [DX-1] (not_found) “chronic obstructive pulmonary disease confirmed on spirometry”
 ```
 
 That flagged quote is the guard doing its job: the model expanded "COPD" into a claim about spirometry that isn't in the record — caught in code, surfaced to the human.
@@ -164,6 +164,42 @@ evals/              # gold labels + eval harness + results
 - Policy ingestion: parse criteria directly from public NCD/LCD text
 - A second reviewer pass that critiques borderline findings before the human sees them
 - Larger eval set with adversarial cases (contradictory notes). Stale test dates now have their own eval: [`evals/date_results.md`](evals/date_results.md) edits only the dates in a clean case, and the date rule catches all 8 stale, undated or ambiguous variants that the quote guard alone passed as ready to submit
+
+## Reproduce the offline checks
+
+No key, no installs, no cost. These are the checks CI runs:
+
+```bash
+python -m unittest discover -s tests -v
+python evals/guard_eval.py
+python evals/run_evals.py --check
+python evals/date_eval.py --check
+python -m priorauth review --case examples/cases/case_01.json --offline
+```
+
+## Limits
+
+- Six synthetic cases and 30 criterion labels show failure modes; 28/30 is
+  not an accuracy estimate for real charts.
+- The model reviews were recorded in July 2026 and are replayed offline. The
+  guard and the recommendation rules are recomputed on every run, so later
+  rule changes (such as the 30-day test window) are covered by unit tests and
+  the date eval, not by new model runs.
+- The date rule checks configured measurement timestamps only. It does not
+  infer clinical eligibility, and it does not yet tie a quoted test result to
+  a specific structured measurement.
+- Policies are simplified illustrations, not any plan's coverage criteria or
+  a clinical decision.
+- No live model calls are part of these checks. GitHub-hosted checks stopped
+  running on this private repo on Dec 22, 2026 (an account billing block,
+  not a test failure); changes since then were tested locally with the
+  commands above.
+
+## Status
+
+This is a stopping point: the offline review, guard, rules and evals are
+complete and reproduce the committed results. The Roadmap items are ideas,
+not work in progress. This is a personal project.
 
 ## Responsible use
 
